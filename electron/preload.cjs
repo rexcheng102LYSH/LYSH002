@@ -1,0 +1,12 @@
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('electronGit', {
+  status: () => ipcRenderer.invoke('git:status'),
+  history: (limit) => ipcRenderer.invoke('git:history', limit),
+  snapshot: (payload) => ipcRenderer.invoke('git:snapshot', payload),
+  pull: (payload) => ipcRenderer.invoke('git:pull', payload),
+  rollback: (payload) => ipcRenderer.invoke('git:rollback', payload),
+  setRemote: (payload) => ipcRenderer.invoke('git:remote', payload),
+  push: (payload) => ipcRenderer.invoke('git:push', payload),
+  checkout: (payload) => ipcRenderer.invoke('git:checkout', payload),
+});

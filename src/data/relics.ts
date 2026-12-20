@@ -1,0 +1,68 @@
+import type { RelicDefinition } from '../engine/types';
+
+export const RELIC_CATALOG: RelicDefinition[] = [
+  {
+    id: 'brass_spur',
+    name: '黄铜马刺',
+    rarity: 'common',
+    icon: '⚙️',
+    description: '每场战斗开始时获得 6 点格挡。',
+    effect: { kind: 'combat_start_block', amount: 6 },
+  },
+  {
+    id: 'spiked_collar',
+    name: '铆钉狗项圈',
+    rarity: 'common',
+    icon: '🦴',
+    description: '阿拉斯加最大生命值 +10（战后同样恢复至新上限）。',
+    effect: { kind: 'dog_max_hp_bonus', amount: 10 },
+  },
+  {
+    id: 'silver_cylinder',
+    name: '雕花弹巢',
+    rarity: 'uncommon',
+    icon: '🔫',
+    description: '消耗【子弹】的攻击牌伤害额外 +15。',
+    effect: { kind: 'bullet_damage_bonus', amount: 15 },
+  },
+  {
+    id: 'canteen_whiskey',
+    name: '旧世界威士忌',
+    rarity: 'common',
+    icon: '🥃',
+    description: '每场战斗胜利后，女枪手恢复 8 点生命值。',
+    effect: { kind: 'post_combat_heal', amount: 8 },
+  },
+  {
+    id: 'hound_whistle',
+    name: '狼牙哨',
+    rarity: 'uncommon',
+    icon: '🐾',
+    description: '需要【狗】存活打出的攻击牌额外造成 +5 点伤害。',
+    effect: { kind: 'dog_bite_bonus', amount: 5 },
+  },
+  {
+    id: 'worn_ledger',
+    name: '拾荒者账本',
+    rarity: 'common',
+    icon: '💰',
+    description: '战斗胜利获得的现金奖励提升 30%。',
+    effect: { kind: 'gold_reward_bonus', percent: 30 },
+  },
+  {
+    id: 'black_powder_pouch',
+    name: '黑火药袋',
+    rarity: 'rare',
+    icon: '💥',
+    description: '每场战斗开始时额外获得 2 点力量。',
+    effect: { kind: 'combat_start_strength', amount: 2 },
+  },
+  {
+    id: 'tattered_bandana',
+    name: '焦土面巾',
+    rarity: 'uncommon',
+    icon: '🧣',
+    description: '每场战斗首回合额外抽 1 张牌。',
+    effect: { kind: 'combat_start_draw', amount: 1 },
+  },
+];

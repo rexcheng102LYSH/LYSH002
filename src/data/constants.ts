@@ -1,0 +1,45 @@
+/**
+ * 《尘土与獠牙 (Project LYSH001)》核心策划常量配置表
+ * 所有数值均单一数据源（Single Source of Truth），方便主策划随时迭代。
+ */
+export const GAME_CONSTANTS = {
+  // 卡牌与回合规则
+  MAX_HAND_SIZE: 10,
+  BASE_DRAW_PER_TURN: 5,
+  BASE_ENERGY_PER_TURN: 3,
+
+  // 初始角色：末世女枪手 & 凶恶阿拉斯加
+  HERO_MAX_HP: 100,
+  DOG_MAX_HP: 30,
+  STARTING_GOLD: 100,
+  STARTING_BULLETS: 6,
+
+  // 废土小贩子弹经济
+  BULLET_PRICE_MIN: 12,
+  BULLET_PRICE_MAX: 18,
+  BULLET_STOCK_MIN: 10,
+  BULLET_STOCK_MAX: 20,
+  SHOP_CARD_REMOVE_BASE_COST: 75,
+  SHOP_CARD_REMOVE_STEP: 25,
+
+  // 地图规则（测试版一大关 20 层，除 BOSS 外固定 60 个节点）
+  MAP_TOTAL_FLOORS: 20, // 第 1-19 层为路径层，第 20 层为最终 BOSS
+  MAP_PATH_FLOORS: 19,
+  MAP_NON_BOSS_NODE_COUNT: 60,
+  MAP_COLUMNS: 7,
+  MAP_FIXED_CAMPFIRE_FLOORS: [5, 10, 15, 19] as readonly number[],
+  MAP_WEAK_ONLY_UNTIL_FLOOR: 6, // 前 6 层全弱怪、无精英
+  MAP_STRONG_RATE_INCREMENT_PER_FLOOR: 0.08, // 6 层后每层增加 8% 强怪池概率
+  MAP_ELITE_RATE: 0.08,
+  MAP_EVENT_RATE: 0.10,
+  MAP_MERCHANT_RATE: 0.06,
+  MAP_CAMPFIRE_RATE: 0.08,
+  MAP_MIN_MERCHANTS: 1,
+
+  // 战斗奖励次数
+  WEAK_ENEMY_CARD_REWARDS: 1,
+  STRONG_ENEMY_CARD_REWARDS: 2,
+  ELITE_CARD_REWARDS: 2,
+  ELITE_RELIC_REWARDS: 1,
+  CAMPFIRE_HEAL_RATIO: 0.3,
+} as const;
