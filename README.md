@@ -1,4 +1,4 @@
-# 尘土与獠牙 · Dust & Fang (Project LYSH001)
+# wasteland (Project LYSH001)
 
 Steam 商业级末世废土风格 · 一人一狗 · 回合制牌组构筑 Roguelike（类 *Slay the Spire*）。
 

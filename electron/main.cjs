@@ -26,7 +26,7 @@ function createWindow() {
     minWidth: 1200,
     minHeight: 720,
     backgroundColor: '#120e0b',
-    title: '尘土与獠牙 · Dust & Fang',
+    title: 'wasteland',
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,

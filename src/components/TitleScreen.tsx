@@ -32,8 +32,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             PROJECT LYSH001 · ALPHA TEST BUILD {gitShortHash ? `· ${gitBranch}@${gitShortHash}` : ''}
           </div>
           <h1 className="wl-title-logo">
-            尘土与獠牙
-            <span>DUST &amp; FANG</span>
+            wasteland
+            <span>PROJECT LYSH001</span>
           </h1>
           <p className="wl-title-tagline">
             末世废土 · 一人一狗 · 弹药经济学回合制牌组构筑 Roguelike

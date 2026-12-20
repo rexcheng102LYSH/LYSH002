@@ -1,8 +1,8 @@
 {
-  "name": "dust-and-fang",
+  "name": "wasteland",
   "version": "0.1.0-alpha.1",
   "private": true,
-  "description": "《尘土与獠牙 (Project LYSH001)》- Steam级末世废土一人一狗卡牌回合制Roguelike",
+  "description": "《wasteland (Project LYSH001)》- Steam级末世废土一人一狗卡牌回合制Roguelike",
   "type": "module",
   "main": "electron/main.cjs",
   "scripts": {

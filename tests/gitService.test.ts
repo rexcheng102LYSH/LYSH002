@@ -59,7 +59,7 @@ describe('测试版内置 GitControlService 版本快照与安全回滚验证', 
   it('支持配置 rexcheng102LYSH 远程仓库地址', async () => {
     const dir = createTempRepo();
     const svc = new GitControlService(dir);
-    const url = 'https://github.com/rexcheng102LYSH/dust-and-fang.git';
+    const url = 'https://github.com/rexcheng102LYSH/wasteland.git';
     const res = await svc.setRemote({ url });
     expect(res.ok).toBe(true);
     expect(res.status?.remoteUrl).toBe(url);

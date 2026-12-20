@@ -56,7 +56,7 @@ export const GitConsoleModal: React.FC<GitConsoleModalProps> = ({
       setCommits(hist.commits ?? []);
       onStatusSynced(st);
       setRemoteInput(
-        st.remoteUrl || `https://github.com/${st.defaultAccount || 'rexcheng102LYSH'}/dust-and-fang.git`,
+        st.remoteUrl || `https://github.com/${st.defaultAccount || 'rexcheng102LYSH'}/wasteland.git`,
       );
     } catch (err) {
       setFeedback({
@@ -417,7 +417,7 @@ export const GitConsoleModal: React.FC<GitConsoleModalProps> = ({
                   className="wl-input"
                   value={remoteInput}
                   onChange={(e) => setRemoteInput(e.target.value)}
-                  placeholder="https://github.com/rexcheng102LYSH/dust-and-fang.git"
+                  placeholder="https://github.com/rexcheng102LYSH/wasteland.git"
                 />
                 <button
                   type="button"

@@ -44,7 +44,7 @@ export const TopBar: React.FC<TopBarProps> = ({
     <header className="wl-topbar">
       <div className="wl-topbar__left">
         <div className="wl-brand-chip" title="返回主菜单" onClick={onBackToTitle}>
-          <span className="wl-brand-chip__title">尘土与獠牙</span>
+          <span className="wl-brand-chip__title">wasteland</span>
           <span className="wl-brand-chip__code">LYSH001</span>
         </div>
 

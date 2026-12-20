@@ -1,5 +1,5 @@
 /**
- * 《尘土与獠牙 (Project LYSH001)》核心策划常量配置表
+ * 《wasteland (Project LYSH001)》核心策划常量配置表
  * 所有数值均单一数据源（Single Source of Truth），方便主策划随时迭代。
  */
 export const GAME_CONSTANTS = {
