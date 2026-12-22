@@ -9,6 +9,7 @@ interface DeckModalProps {
   cards: CardInstance[];
   selectableFilter?: (card: CardInstance) => boolean;
   onSelectCard?: (card: CardInstance) => void;
+  onInspectCard?: (cardId: string) => void;
   onClose: () => void;
 }
 
@@ -18,6 +19,7 @@ export const DeckModal: React.FC<DeckModalProps> = ({
   cards,
   selectableFilter,
   onSelectCard,
+  onInspectCard,
   onClose,
 }) => {
   return (
@@ -49,6 +51,7 @@ export const DeckModal: React.FC<DeckModalProps> = ({
                   onClick={
                     onSelectCard && allowed ? () => onSelectCard(card) : undefined
                   }
+                  onInspect={onInspectCard ? () => onInspectCard(card.id) : undefined}
                 />
               );
             })

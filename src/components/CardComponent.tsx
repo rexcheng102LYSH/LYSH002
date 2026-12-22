@@ -11,6 +11,7 @@ interface CardComponentProps {
   disabledReason?: string | null;
   compact?: boolean;
   onClick?: () => void;
+  onInspect?: () => void;
 }
 
 const TYPE_LABEL: Record<CardDefinition['type'], string> = {
@@ -34,6 +35,7 @@ export const CardComponent: React.FC<CardComponentProps> = ({
   disabledReason = null,
   compact = false,
   onClick,
+  onInspect,
 }) => {
   const artUrl = getArtUrl(card.artId);
   const shownDamage = displayDamage ?? card.damage;
@@ -63,8 +65,14 @@ export const CardComponent: React.FC<CardComponentProps> = ({
     <button
       type="button"
       onClick={onClick}
+      onContextMenu={(e) => {
+        if (onInspect) {
+          e.preventDefault();
+          onInspect();
+        }
+      }}
       disabled={disabled && !onClick}
-      title={disabledReason ?? card.description}
+      title={disabledReason ?? `${card.description}${onInspect ? '（右键查看图鉴）' : ''}`}
       className={[
         'wl-card',
         `wl-card--${card.type}`,

@@ -10,6 +10,8 @@ interface RewardViewProps {
   onClaimGold: () => void;
   onClaimRelic: () => void;
   onPickCard: (offerId: string, cardId: string | null) => void;
+  onInspectCard?: (cardId: string) => void;
+  onInspectRelic?: (relicId: string) => void;
   onContinue: () => void;
 }
 
@@ -19,6 +21,8 @@ export const RewardView: React.FC<RewardViewProps> = ({
   onClaimGold,
   onClaimRelic,
   onPickCard,
+  onInspectCard,
+  onInspectRelic,
   onContinue,
 }) => {
   const [openOfferId, setOpenOfferId] = useState<string | null>(null);
@@ -69,6 +73,13 @@ export const RewardView: React.FC<RewardViewProps> = ({
                 reward.relicClaimed ? 'is-claimed' : ''
               }`}
               onClick={onClaimRelic}
+              onContextMenu={(e) => {
+                if (onInspectRelic && reward.relicOffer) {
+                  e.preventDefault();
+                  onInspectRelic(reward.relicOffer.id);
+                }
+              }}
+              title={onInspectRelic ? '右键查看遗物图鉴' : undefined}
             >
               <div className="wl-reward-row__left">
                 <span className="wl-reward-emoji">{reward.relicOffer.icon}</span>
@@ -132,6 +143,7 @@ export const RewardView: React.FC<RewardViewProps> = ({
                     onPickCard(activeOffer.id, card.id);
                     setOpenOfferId(null);
                   }}
+                  onInspect={onInspectCard ? () => onInspectCard(card.id) : undefined}
                 />
               ))}
             </div>

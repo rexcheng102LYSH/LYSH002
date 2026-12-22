@@ -26,6 +26,8 @@ interface CombatViewProps {
   combat: CombatState;
   onPlayCard: (cardUid: string, targetEnemyUid: string | null) => void;
   onEndTurn: () => void;
+  onInspectCard?: (cardId: string) => void;
+  onInspectEnemy?: (templateId: string) => void;
 }
 
 interface DustParticle {
@@ -43,6 +45,8 @@ export const CombatView: React.FC<CombatViewProps> = ({
   combat,
   onPlayCard,
   onEndTurn,
+  onInspectCard,
+  onInspectEnemy,
 }) => {
   const [selectedCardUid, setSelectedCardUid] = useState<string | null>(null);
   const [selectedTargetUid, setSelectedTargetUid] = useState<string | null>(null);
@@ -438,6 +442,13 @@ export const CombatView: React.FC<CombatViewProps> = ({
                   type="button"
                   disabled={dead}
                   onClick={() => handleEnemyClick(enemy)}
+                  onContextMenu={(e) => {
+                    if (onInspectEnemy) {
+                      e.preventDefault();
+                      onInspectEnemy(enemy.templateId);
+                    }
+                  }}
+                  title={onInspectEnemy ? '右键查看敌人图鉴档案' : undefined}
                   className={[
                     'wl-enemy-card',
                     dead ? 'wl-enemy-card--dead' : '',
@@ -592,6 +603,7 @@ export const CombatView: React.FC<CombatViewProps> = ({
                   disabled={!check.playable}
                   disabledReason={check.reason}
                   onClick={() => handleCardClick(card)}
+                  onInspect={onInspectCard ? () => onInspectCard(card.id) : undefined}
                 />
               );
             })}

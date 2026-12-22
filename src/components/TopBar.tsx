@@ -6,10 +6,10 @@ import {
   Crosshair,
   Layers,
   GitBranch,
-  Volume2,
   VolumeX,
   Map as MapIcon,
   RotateCcw,
+  Settings,
 } from 'lucide-react';
 import { GAME_CONSTANTS } from '../data/constants';
 import type { RunState } from '../engine/types';
@@ -18,8 +18,9 @@ interface TopBarProps {
   run: RunState;
   gitShortHash: string | null;
   gitDirty: boolean;
-  muted: boolean;
-  onToggleMute: () => void;
+  soundEnabled: boolean;
+  onOpenSettings: () => void;
+  onInspectRelic?: (relicId: string) => void;
   onOpenDeck: () => void;
   onOpenGit: () => void;
   onBackToTitle: () => void;
@@ -29,8 +30,9 @@ export const TopBar: React.FC<TopBarProps> = ({
   run,
   gitShortHash,
   gitDirty,
-  muted,
-  onToggleMute,
+  soundEnabled,
+  onOpenSettings,
+  onInspectRelic,
   onOpenDeck,
   onOpenGit,
   onBackToTitle,
@@ -87,13 +89,15 @@ export const TopBar: React.FC<TopBarProps> = ({
         {run.relics.length > 0 && (
           <div className="wl-relic-strip">
             {run.relics.map((relic) => (
-              <div
+              <button
                 key={relic.id}
+                type="button"
                 className="wl-relic-badge"
-                title={`${relic.name}：${relic.description}`}
+                title={`${relic.name}：${relic.description}（点击查看图鉴）`}
+                onClick={() => onInspectRelic?.(relic.id)}
               >
                 <span>{relic.icon}</span>
-              </div>
+              </button>
             ))}
           </div>
         )}
@@ -119,19 +123,25 @@ export const TopBar: React.FC<TopBarProps> = ({
         <button
           type="button"
           className="wl-hud-btn wl-hud-btn--icon"
-          onClick={onToggleMute}
-          title={muted ? '取消静音' : '静音'}
-        >
-          {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
-        </button>
-
-        <button
-          type="button"
-          className="wl-hud-btn wl-hud-btn--icon"
           onClick={onBackToTitle}
           title="返回主界面"
         >
           <RotateCcw size={15} />
+        </button>
+
+        <button
+          type="button"
+          className="wl-hud-btn wl-hud-btn--gear"
+          onClick={onOpenSettings}
+          title="系统设置：切换三套美术风格 / 开关游戏声音"
+        >
+          <Settings size={15} className="wl-gear-spin" />
+          <span>设置</span>
+          {!soundEnabled && (
+            <span className="wl-gear-mute-badge" title="当前已静音">
+              <VolumeX size={11} />
+            </span>
+          )}
         </button>
       </div>
     </header>

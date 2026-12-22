@@ -11,6 +11,8 @@ interface ShopViewProps {
   onBuyCard: (itemId: string) => void;
   onBuyRelic: (itemId: string) => void;
   onRemoveCard: (cardUid: string) => void;
+  onInspectCard?: (cardId: string) => void;
+  onInspectRelic?: (relicId: string) => void;
   onLeave: () => void;
 }
 
@@ -20,6 +22,8 @@ export const ShopView: React.FC<ShopViewProps> = ({
   onBuyCard,
   onBuyRelic,
   onRemoveCard,
+  onInspectCard,
+  onInspectRelic,
   onLeave,
 }) => {
   const [removingDeck, setRemovingDeck] = useState(false);
@@ -117,6 +121,7 @@ export const ShopView: React.FC<ShopViewProps> = ({
                     audioEngine.playCoin();
                     onBuyCard(item.id);
                   }}
+                  onInspect={onInspectCard ? () => onInspectCard(item.card.id) : undefined}
                 />
                 <div className="wl-price-tag">
                   {item.sold ? '已购入' : `${item.price}$`}
@@ -144,6 +149,13 @@ export const ShopView: React.FC<ShopViewProps> = ({
                     audioEngine.playCoin();
                     onBuyRelic(item.id);
                   }}
+                  onContextMenu={(e) => {
+                    if (onInspectRelic) {
+                      e.preventDefault();
+                      onInspectRelic(item.relic.id);
+                    }
+                  }}
+                  title={onInspectRelic ? '右键查看遗物图鉴' : undefined}
                 >
                   <span className="wl-shop-relic-icon">{item.relic.icon}</span>
                   <div className="wl-shop-relic-body">
