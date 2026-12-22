@@ -1,21 +1,37 @@
 import React, { useState } from 'react';
-import { Play, GitBranch, Crosshair, Dog, Map as MapIcon, Shield } from 'lucide-react';
+import {
+  Play,
+  RotateCw,
+  BookOpen,
+  LogOut,
+  Crosshair,
+  Dog,
+  Map as MapIcon,
+  Shield,
+  SlidersHorizontal,
+} from 'lucide-react';
 import { getArtUrl } from '../data/artManifest';
 
 interface TitleScreenProps {
-  gitShortHash: string | null;
-  gitBranch: string | null;
+  codexEntryCount: number;
+  hasSavedRun: boolean;
   onStartRun: (seed?: number) => void;
-  onOpenGit: () => void;
+  onContinueRun: () => void;
+  onOpenCodex: () => void;
+  onQuitGame: () => void;
 }
 
 export const TitleScreen: React.FC<TitleScreenProps> = ({
-  gitShortHash,
-  gitBranch,
+  codexEntryCount,
+  hasSavedRun,
   onStartRun,
-  onOpenGit,
+  onContinueRun,
+  onOpenCodex,
+  onQuitGame,
 }) => {
   const [seedInput, setSeedInput] = useState('');
+  const [showSeedBox, setShowSeedBox] = useState(false);
+  const [quitNotice, setQuitNotice] = useState(false);
   const heroArt = getArtUrl('hero_gunslinger');
   const dogArt = getArtUrl('companion_alaskan');
 
@@ -24,13 +40,18 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
     onStartRun(Number.isFinite(parsed) ? parsed : undefined);
   };
 
+  const handleQuit = () => {
+    if (!window.electronApp) {
+      setQuitNotice(true);
+    }
+    onQuitGame();
+  };
+
   return (
     <div className="wl-title-screen">
       <div className="wl-title-hero-grid">
         <div className="wl-title-left">
-          <div className="wl-title-eyebrow">
-            PROJECT LYSH001 · ALPHA TEST BUILD {gitShortHash ? `· ${gitBranch}@${gitShortHash}` : ''}
-          </div>
+          <div className="wl-title-eyebrow">PROJECT LYSH001 · FIRST ACT ALPHA</div>
           <h1 className="wl-title-logo">
             wasteland
             <span>PROJECT LYSH001</span>
@@ -39,46 +60,117 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
             末世废土 · 一人一狗 · 弹药经济学回合制牌组构筑 Roguelike
           </p>
 
+          {/* 主菜单四大核心入口：开始新游戏 / 继续游戏 / 百科全书 / 退出游戏 */}
+          <nav className="wl-title-menu" aria-label="主菜单">
+            <button
+              type="button"
+              className="wl-menu-btn wl-menu-btn--primary"
+              onClick={handleStart}
+            >
+              <span className="wl-menu-btn__icon">
+                <Play size={19} />
+              </span>
+              <span className="wl-menu-btn__text">
+                <strong>开始新游戏</strong>
+                <small>踏入第一幕废土荒原</small>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              className="wl-menu-btn wl-menu-btn--secondary"
+              disabled={!hasSavedRun}
+              onClick={onContinueRun}
+              title={hasSavedRun ? '载入上次未完成的旅程' : '暂无本地存档（存档系统即将接入）'}
+            >
+              <span className="wl-menu-btn__icon">
+                <RotateCw size={18} />
+              </span>
+              <span className="wl-menu-btn__text">
+                <strong>继续游戏</strong>
+                <small>{hasSavedRun ? '恢复上次废土征途' : '暂无存档'}</small>
+              </span>
+              {!hasSavedRun && <span className="wl-menu-btn__tag">待接入存档</span>}
+            </button>
+
+            <button
+              type="button"
+              className="wl-menu-btn wl-menu-btn--secondary"
+              onClick={onOpenCodex}
+            >
+              <span className="wl-menu-btn__icon">
+                <BookOpen size={18} />
+              </span>
+              <span className="wl-menu-btn__text">
+                <strong>百科全书</strong>
+                <small>废土图鉴 · 卡牌 / 敌人 / 遗物 / 事件 / 规则</small>
+              </span>
+              <span className="wl-menu-btn__tag">{codexEntryCount} 条目</span>
+            </button>
+
+            <button
+              type="button"
+              className="wl-menu-btn wl-menu-btn--quit"
+              onClick={handleQuit}
+            >
+              <span className="wl-menu-btn__icon">
+                <LogOut size={17} />
+              </span>
+              <span className="wl-menu-btn__text">
+                <strong>退出游戏</strong>
+                <small>返回桌面</small>
+              </span>
+            </button>
+          </nav>
+
+          {quitNotice && (
+            <div className="wl-quit-notice">
+              浏览器预览模式无法由脚本直接关闭标签页，请手动关闭标签页；桌面端 <code>wasteland.exe</code> 点击即可直接退出。
+            </div>
+          )}
+
+          {/* 可选自定义地图种子（默认折叠保持主菜单整洁） */}
+          <div className="wl-seed-collapse">
+            <button
+              type="button"
+              className="wl-seed-toggle"
+              onClick={() => setShowSeedBox((v) => !v)}
+            >
+              <SlidersHorizontal size={13} />
+              <span>{showSeedBox ? '收起自定义种子' : '指定地图种子（可选）'}</span>
+            </button>
+
+            {showSeedBox && (
+              <div className="wl-seed-row wl-seed-row--compact">
+                <label htmlFor="wl-seed-input">种子编号：</label>
+                <input
+                  id="wl-seed-input"
+                  type="text"
+                  placeholder="留空随机生成，例如 202601"
+                  value={seedInput}
+                  onChange={(e) => setSeedInput(e.target.value)}
+                />
+              </div>
+            )}
+          </div>
+
           <div className="wl-feature-pills">
             <div className="wl-feature-pill">
-              <Crosshair size={16} />
+              <Crosshair size={15} />
               <span>6发【子弹】跨战珍稀消耗 · 小贩 12–18$ 补给</span>
             </div>
             <div className="wl-feature-pill">
-              <Dog size={16} />
-              <span>凶恶阿拉斯加 30HP 前排承伤 · 击昏溢出全免伤</span>
+              <Dog size={15} />
+              <span>阿拉斯加 30HP 前排承伤 · 击昏溢出全免伤</span>
             </div>
             <div className="wl-feature-pill">
-              <Shield size={16} />
+              <Shield size={15} />
               <span>护盾代挡机制 · 战后狗恢复满血</span>
             </div>
             <div className="wl-feature-pill">
-              <MapIcon size={16} />
+              <MapIcon size={15} />
               <span>20层 / 60路径点大地图 · 弱怪/强怪独立图标</span>
             </div>
-          </div>
-
-          <div className="wl-title-actions">
-            <button type="button" className="wl-btn-start" onClick={handleStart}>
-              <Play size={20} />
-              <span>踏入废土（开始新局）</span>
-            </button>
-
-            <button type="button" className="wl-btn-git-launch" onClick={onOpenGit}>
-              <GitBranch size={18} />
-              <span>内置 Git 版本控制（更新 / 回滚）</span>
-            </button>
-          </div>
-
-          <div className="wl-seed-row">
-            <label htmlFor="wl-seed-input">自定义地图种子（可选，方便复现测试）：</label>
-            <input
-              id="wl-seed-input"
-              type="text"
-              placeholder="留空随机生成，例如 202601"
-              value={seedInput}
-              onChange={(e) => setSeedInput(e.target.value)}
-            />
           </div>
         </div>
 

@@ -1,5 +1,9 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
+contextBridge.exposeInMainWorld('electronApp', {
+  quit: () => ipcRenderer.invoke('app:quit'),
+});
+
 contextBridge.exposeInMainWorld('electronGit', {
   status: () => ipcRenderer.invoke('git:status'),
   history: (limit) => ipcRenderer.invoke('git:history', limit),

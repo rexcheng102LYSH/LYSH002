@@ -7,8 +7,8 @@
 ---
 
 ## 一、当前阶段与 Git 状态快照
-- **当前阶段**：**`v0.1.0-alpha.1` 基线之上已完成【三套可切换美术风格 + 右上角齿轮设置 + 右下角实时热绑定废土图鉴】功能开发**（工作区保留未提交，等待 Rexon 试玩验收与确认推送指令）。
-- **版本基线**：`v0.1.0-alpha.1`（对比初始毛胚提交 `04ee7a8` 完成了正式命名 `wasteland`、跨 AI 统一调度规范、长期记忆档案、Git 安全回滚升级与 Electron 离线 `.exe` 桌面端打通）。
+- **当前阶段**：**`v0.1.1-alpha.1` 已推送至 `LYSH002`**；当前工作区已完成**主菜单商业级四大按钮改版（开始新游戏 / 继续游戏 / 百科全书 / 退出游戏）与 Git 版本控制移入齿轮设置**，待 Rexon 验收推送后立即进入下一阶段的本地自动存档系统开发。
+- **版本基线**：`v0.1.1-alpha.1`（`0407896`，含三套可切换美术风格、右上角齿轮设置、右下角实时热绑定废土图鉴）。
 - **远程仓库**：`origin` → `https://github.com/rexcheng102LYSH/LYSH002.git`（分支 `main`）。
 - **隔离确认**：`git config --global` 与全局 `~/.gemini/GEMINI.md` 均未修改，未影响任何其他项目。
 
@@ -21,7 +21,7 @@
 | `src/data/` | `constants.ts`、`cards.ts`（10 张初始牌 + Alpha 扩展卡池）、`enemies.ts`、`relics.ts`、`events.ts`、`artManifest.ts` |
 | `src/engine/` | `rng.ts`、`types.ts`、`mapGenerator.ts`（20F/60点+约束校验）、`combatEngine.ts`（人犬承伤/护盾代挡/溢出免伤/开枪耗弹）、`shopEngine.ts`（子弹 12–18$/10–20发）、`runEngine.ts` |
 | `src/codex/` | `glossary.ts`（实时读取常量的术语表）、`codexIndex.ts`（零副本实时推导卡牌/敌人/遗物/事件索引、遭遇关联、克制推荐与沙盒事件探针）、`codexStore.ts`（`useSyncExternalStore` + Vite HMR 实时热更新与一致性体检） |
-| `src/components/` | `TitleScreen.tsx`、`TopBar.tsx`（右上角齿轮设置 + 遗物点击查图鉴）、`MapView.tsx`、`CombatView.tsx`、`CardComponent.tsx`、`RewardView.tsx`、`ShopView.tsx`、`CampfireView.tsx`、`EventView.tsx`、`DeckModal.tsx`、`SettingsModal.tsx`（三套风格缩略预览切换 / 声音开关 / 护眼减弱动效）、`codex/`（`CodexModal` + 五大百科子视图 + 敌人/遗物矢量徽章 + 富文本术语提示与跨条跳转）、`GitConsoleModal.tsx`（`F9`） |
+| `src/components/` | `TitleScreen.tsx`（四大核心按钮：开始新游戏 / 继续游戏 / 百科全书 / 退出游戏）、`TopBar.tsx`（右上角齿轮设置 + 遗物点击查图鉴）、`MapView.tsx`、`CombatView.tsx`、`CardComponent.tsx`、`RewardView.tsx`、`ShopView.tsx`、`CampfireView.tsx`、`EventView.tsx`、`DeckModal.tsx`、`SettingsModal.tsx`（三套风格缩略预览切换 / 声音开关 / 护眼减弱动效 / 内置 Git 控制台入口）、`codex/`（`CodexModal` + 五大百科子视图 + 敌人/遗物矢量徽章 + 富文本术语提示与跨条跳转）、`GitConsoleModal.tsx`（`F9`） |
 | `src/services/` | `audioEngine.ts`（战斗 + 盖章/终端/翻页/齿轮音效）、`settings.ts`（风格/声音/护眼本地持久化）、`codexProgress.ts`（发现与击杀统计持久化）、`gitClient.ts` |
 | `src/styles/` | `wasteland.css`（基础样式）、`themes.css`（方案 A 荒原赏金档案柜 / 方案 B 避难所废土终端 / 方案 C 枪手旅途手札全局视觉主题 + 设置/悬浮入口）、`codex.css`（三套独立百科皮肤） |
 | `server/git-service.mjs` | 本地 Git 服务：`Summary/Description/Tag` 快照、`push` 默认防误推锁、回滚差异预览、自动打 `backup/pre-rollback-*` 标签与恢复 |

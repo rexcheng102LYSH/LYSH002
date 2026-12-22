@@ -10,6 +10,8 @@ import {
   Palette,
   Play,
   Sliders,
+  GitBranch,
+  ArrowUpRight,
 } from 'lucide-react';
 import {
   ART_STYLE_OPTIONS,
@@ -18,10 +20,13 @@ import {
   type ArtStyle,
 } from '../services/settings';
 import { audioEngine } from '../services/audioEngine';
+import { gitClient, type GitStatusResponse } from '../services/gitClient';
 
 interface SettingsModalProps {
   onClose: () => void;
   onOpenCodex?: () => void;
+  gitStatus?: GitStatusResponse | null;
+  onOpenGit?: () => void;
 }
 
 const STYLE_TAGS: Record<ArtStyle, string[]> = {
@@ -104,8 +109,14 @@ function renderMiniPreview(style: ArtStyle) {
   );
 }
 
-export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onOpenCodex }) => {
+export const SettingsModal: React.FC<SettingsModalProps> = ({
+  onClose,
+  onOpenCodex,
+  gitStatus,
+  onOpenGit,
+}) => {
   const settings = useSettings();
+  const showGitSection = gitClient.isEnabled() && Boolean(onOpenGit);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -299,12 +310,58 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose, onOpenCod
             </div>
           </section>
 
-          {/* 3. 底部快捷说明 */}
+          {/* 3. 测试版内置 Git 版本控制（Steam 正式版自动隐藏） */}
+          {showGitSection && (
+            <section className="wl-settings-section">
+              <div className="wl-settings-section__head">
+                <GitBranch size={16} />
+                <h3>开发者工具 · 内置 Git 版本控制（测试版专属）</h3>
+              </div>
+
+              <div className="wl-setting-row wl-setting-row--git">
+                <div className="wl-setting-row__icon">
+                  <GitBranch size={20} />
+                </div>
+                <div className="wl-setting-row__text">
+                  <strong>
+                    内置 Git 版本控制台
+                    {gitStatus?.branch && gitStatus?.head?.shortHash && (
+                      <span className="wl-git-chip">
+                        {gitStatus.branch}@{gitStatus.head.shortHash}
+                      </span>
+                    )}
+                    {gitStatus?.isDirty && (
+                      <span className="wl-git-chip is-dirty">有未提交修改</span>
+                    )}
+                  </strong>
+                  <span>
+                    查看提交历史、拉取更新、预览文件差异与安全备份回滚（快捷键 F9；Steam 正式发行版自动剥离）
+                  </span>
+                </div>
+                <div className="wl-setting-row__actions">
+                  <button
+                    type="button"
+                    className="wl-btn-secondary wl-btn-git-open"
+                    onClick={() => {
+                      onClose();
+                      onOpenGit?.();
+                    }}
+                  >
+                    <span>打开控制台</span>
+                    <ArrowUpRight size={14} />
+                  </button>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* 4. 底部快捷说明 */}
           <footer className="wl-settings-footer">
             <div className="wl-hotkey-legend">
               <span><kbd>B</kbd> 打开/关闭废土图鉴</span>
               <span><kbd>右键</kbd> 战斗中速查卡牌/敌人</span>
               <span><kbd>Esc</kbd> 关闭弹窗</span>
+              {showGitSection && <span><kbd>F9</kbd> Git 控制台</span>}
             </div>
 
             {onOpenCodex && (

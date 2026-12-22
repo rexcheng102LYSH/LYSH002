@@ -72,6 +72,11 @@ function createWindow() {
   }
 }
 
+ipcMain.handle('app:quit', () => {
+  app.quit();
+  return { ok: true };
+});
+
 if (ENABLE_GIT_CONSOLE) {
   ipcMain.handle('git:status', async () => (await getGitService()).getStatus());
   ipcMain.handle('git:history', async (_e, limit) => (await getGitService()).getHistory(limit));

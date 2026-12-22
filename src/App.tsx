@@ -164,6 +164,18 @@ export const App: React.FC = () => {
     setRun(createNewRun(seed));
   };
 
+  const handleContinueRun = () => {
+    // 存档系统将在下一阶段接入，此处预留统一回调接口
+  };
+
+  const handleQuitGame = () => {
+    if (window.electronApp) {
+      void window.electronApp.quit();
+      return;
+    }
+    window.close();
+  };
+
   const activeStyleMeta =
     ART_STYLE_OPTIONS.find((o) => o.id === settings.artStyle) ?? ART_STYLE_OPTIONS[0];
 
@@ -192,10 +204,12 @@ export const App: React.FC = () => {
           </button>
 
           <TitleScreen
-            gitShortHash={gitStatus?.head?.shortHash ?? null}
-            gitBranch={gitStatus?.branch ?? null}
+            codexEntryCount={audit.totalEntries}
+            hasSavedRun={false}
             onStartRun={startNewRun}
-            onOpenGit={() => setGitOpen(true)}
+            onContinueRun={handleContinueRun}
+            onOpenCodex={() => openCodexAt()}
+            onQuitGame={handleQuitGame}
           />
         </>
       ) : (
@@ -388,6 +402,8 @@ export const App: React.FC = () => {
         <SettingsModal
           onClose={() => setSettingsOpen(false)}
           onOpenCodex={() => openCodexAt()}
+          gitStatus={gitStatus}
+          onOpenGit={() => setGitOpen(true)}
         />
       )}
 
