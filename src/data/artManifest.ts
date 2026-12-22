@@ -12,37 +12,37 @@ export interface ArtAssetSpec {
 export const ART_MANIFEST: Record<string, ArtAssetSpec> = {
   hero_gunslinger: {
     id: 'hero_gunslinger',
-    src: '/assets/art/hero_gunslinger.jpg',
+    src: './assets/art/hero_gunslinger.jpg',
     nanoBananaPrompt:
       'Post-apocalyptic female gunslinger wearing vintage tattered cowboy hat and black face mask, wielding antique Colt revolver, dark western comic-ink painterly oil style',
   },
   companion_alaskan: {
     id: 'companion_alaskan',
-    src: '/assets/art/companion_alaskan.jpg',
+    src: './assets/art/companion_alaskan.jpg',
     nanoBananaPrompt:
       'Fierce battle-scarred Alaskan Malamute guard dog snarling in wasteland dust, spiked collar, amber eyes, gritty western comic-ink painterly style',
   },
   card_buttstock_strike: {
     id: 'card_buttstock_strike',
-    src: '/assets/art/card_buttstock_strike.jpg',
+    src: './assets/art/card_buttstock_strike.jpg',
     nanoBananaPrompt:
       'Close-up gloved hand smashing heavy wooden antique Colt revolver grip with dust impact shockwave, dark wasteland oil illustration',
   },
   card_elbow_block: {
     id: 'card_elbow_block',
-    src: '/assets/art/card_elbow_block.jpg',
+    src: './assets/art/card_elbow_block.jpg',
     nanoBananaPrompt:
       'Dusty leather forearm with bolted iron elbow guard deflecting raider blade sparks in sandstorm, dark wasteland oil illustration',
   },
   card_fire_shot: {
     id: 'card_fire_shot',
-    src: '/assets/art/card_fire_shot.jpg',
+    src: './assets/art/card_fire_shot.jpg',
     nanoBananaPrompt:
       'Antique engraved Colt revolver firing blinding amber-orange muzzle flash with brass glint and gunsmoke, dark western oil illustration',
   },
   card_hound_bite: {
     id: 'card_hound_bite',
-    src: '/assets/art/card_hound_bite.jpg',
+    src: './assets/art/card_hound_bite.jpg',
     nanoBananaPrompt:
       'Fierce scarred Alaskan Malamute lunging with razor fangs glowing amber, tearing through wasteland armor, dark graphic novel style',
   },

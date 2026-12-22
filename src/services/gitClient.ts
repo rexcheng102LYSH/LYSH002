@@ -22,6 +22,14 @@ export interface GitStatusResponse {
   behind?: number;
   branches?: string[];
   tags?: string[];
+  backupTags?: string[];
+  error?: string;
+}
+
+export interface GitRollbackPreviewResponse {
+  ok: boolean;
+  targetHash?: string;
+  files?: Array<{ status: string; file: string }>;
   error?: string;
 }
 
@@ -47,14 +55,19 @@ export interface GitActionResponse {
 interface ElectronGitBridge {
   status: () => Promise<GitStatusResponse>;
   history: (limit: number) => Promise<{ commits: GitCommitItem[]; error?: string }>;
-  snapshot: (payload: { message: string; tag?: string }) => Promise<GitActionResponse>;
+  snapshot: (payload: {
+    summary: string;
+    description?: string;
+    tag?: string;
+  }) => Promise<GitActionResponse>;
   pull: (payload: { autoStash?: boolean }) => Promise<GitActionResponse>;
+  rollbackPreview: (targetHash: string) => Promise<GitRollbackPreviewResponse>;
   rollback: (payload: {
     targetHash: string;
     mode: 'hard-reset' | 'branch-checkout' | 'revert-commit';
   }) => Promise<GitActionResponse>;
   setRemote: (payload: { url: string }) => Promise<GitActionResponse>;
-  push: (payload: { withTags?: boolean }) => Promise<GitActionResponse>;
+  push: (payload: { withTags?: boolean; confirmPush?: boolean }) => Promise<GitActionResponse>;
   checkout: (payload: { branch: string }) => Promise<GitActionResponse>;
 }
 
@@ -87,7 +100,11 @@ export const gitClient = {
     return fetchJson<{ commits: GitCommitItem[]; error?: string }>(`/api/git/history?limit=${limit}`);
   },
 
-  async createSnapshot(payload: { message: string; tag?: string }): Promise<GitActionResponse> {
+  async createSnapshot(payload: {
+    summary: string;
+    description?: string;
+    tag?: string;
+  }): Promise<GitActionResponse> {
     if (window.electronGit) return window.electronGit.snapshot(payload);
     return fetchJson<GitActionResponse>('/api/git/snapshot', {
       method: 'POST',
@@ -101,6 +118,13 @@ export const gitClient = {
       method: 'POST',
       body: JSON.stringify(payload),
     });
+  },
+
+  async getRollbackPreview(targetHash: string): Promise<GitRollbackPreviewResponse> {
+    if (window.electronGit) return window.electronGit.rollbackPreview(targetHash);
+    return fetchJson<GitRollbackPreviewResponse>(
+      `/api/git/rollback-preview?targetHash=${encodeURIComponent(targetHash)}`,
+    );
   },
 
   async rollback(payload: {
@@ -122,7 +146,7 @@ export const gitClient = {
     });
   },
 
-  async pushCurrent(payload: { withTags?: boolean } = {}): Promise<GitActionResponse> {
+  async pushCurrent(payload: { withTags?: boolean; confirmPush?: boolean } = {}): Promise<GitActionResponse> {
     if (window.electronGit) return window.electronGit.push(payload);
     return fetchJson<GitActionResponse>('/api/git/push', {
       method: 'POST',

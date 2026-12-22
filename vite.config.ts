@@ -67,6 +67,11 @@ function gitControlVitePlugin(repoRoot) {
             sendJson(200, await gitService.pullUpdate(body));
             return;
           }
+          if (req.method === 'GET' && route === '/rollback-preview') {
+            const targetHash = url.searchParams.get('targetHash') || '';
+            sendJson(200, await gitService.getRollbackPreview({ targetHash }));
+            return;
+          }
           if (req.method === 'POST' && route === '/rollback') {
             const body = await readJsonBody(req);
             sendJson(200, await gitService.rollback(body));
@@ -97,6 +102,7 @@ function gitControlVitePlugin(repoRoot) {
 }
 
 export default defineConfig({
+  base: './',
   plugins: [react(), gitControlVitePlugin(process.cwd())],
   resolve: {
     alias: {

@@ -5,6 +5,7 @@ contextBridge.exposeInMainWorld('electronGit', {
   history: (limit) => ipcRenderer.invoke('git:history', limit),
   snapshot: (payload) => ipcRenderer.invoke('git:snapshot', payload),
   pull: (payload) => ipcRenderer.invoke('git:pull', payload),
+  rollbackPreview: (targetHash) => ipcRenderer.invoke('git:rollbackPreview', targetHash),
   rollback: (payload) => ipcRenderer.invoke('git:rollback', payload),
   setRemote: (payload) => ipcRenderer.invoke('git:remote', payload),
   push: (payload) => ipcRenderer.invoke('git:push', payload),

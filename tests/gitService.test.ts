@@ -29,9 +29,13 @@ describe('测试版内置 GitControlService 版本快照与安全回滚验证', 
     const dir = createTempRepo();
     const svc = new GitControlService(dir);
 
-    // 1. 写入 v1 内容并创建快照
+    // 1. 写入 v1 内容并使用 summary + description + tag 创建快照
     fs.writeFileSync(path.join(dir, 'balance.txt'), 'bullet_damage=66\n', 'utf8');
-    const snap1 = await svc.createSnapshot({ message: 'init v1', tag: 'v0.1.0' });
+    const snap1 = await svc.createSnapshot({
+      summary: 'init v1',
+      description: 'baseline damage tuning',
+      tag: 'v0.1.0',
+    });
     expect(snap1.ok).toBe(true);
     expect(snap1.createdTag).toBe('v0.1.0');
 
@@ -41,11 +45,21 @@ describe('测试版内置 GitControlService 版本快照与安全回滚验证', 
 
     // 2. 修改为 v2 并创建快照
     fs.writeFileSync(path.join(dir, 'balance.txt'), 'bullet_damage=999\n', 'utf8');
-    const snap2 = await svc.createSnapshot({ message: 'experiment v2', tag: 'v0.2.0' });
+    const snap2 = await svc.createSnapshot({ summary: 'experiment v2', tag: 'v0.2.0' });
     expect(snap2.ok).toBe(true);
     expect(fs.readFileSync(path.join(dir, 'balance.txt'), 'utf8')).toContain('999');
 
-    // 3. 安全回滚回 v1：文件内容恢复为 66，且自动生成 backup/pre-rollback-* 标签保留 v2！
+    // 2.5 回滚差异预览应包含 balance.txt
+    const preview = await svc.getRollbackPreview({ targetHash: v1Hash });
+    expect(preview.ok).toBe(true);
+    expect(preview.files?.some((f: { file: string }) => f.file === 'balance.txt')).toBe(true);
+
+    // 3. 未传 confirmPush 时禁止主动 push
+    await svc.setRemote({ url: 'https://github.com/rexcheng102LYSH/wasteland.git' });
+    const blockedPush = await svc.pushCurrent();
+    expect(blockedPush.ok).toBe(false);
+
+    // 4. 安全回滚回 v1：文件内容恢复为 66，且自动生成 backup/pre-rollback-* 标签保留 v2！
     const rb = await svc.rollback({ targetHash: v1Hash, mode: 'hard-reset' });
     expect(rb.ok).toBe(true);
     expect(rb.backupTag).toMatch(/^backup\/pre-rollback-/);
@@ -53,6 +67,7 @@ describe('测试版内置 GitControlService 版本快照与安全回滚验证', 
 
     const statusAfter = await svc.getStatus();
     expect(statusAfter.tags).toContain(rb.backupTag);
+    expect(statusAfter.backupTags).toContain(rb.backupTag);
     expect(statusAfter.head?.fullHash).toBe(v1Hash);
   });
 

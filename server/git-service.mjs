@@ -128,6 +128,12 @@ export class GitControlService {
       behind,
       branches: branchesRes.ok && branchesRes.stdout ? branchesRes.stdout.split(/\r?\n/).filter(Boolean) : [],
       tags: tagsRes.ok && tagsRes.stdout ? tagsRes.stdout.split(/\r?\n/).filter(Boolean) : [],
+      backupTags:
+        tagsRes.ok && tagsRes.stdout
+          ? tagsRes.stdout
+              .split(/\r?\n/)
+              .filter((t) => t.startsWith('backup/pre-rollback-'))
+          : [],
     };
   }
 
@@ -164,10 +170,11 @@ export class GitControlService {
     return { commits };
   }
 
-  async createSnapshot({ message, tag }) {
-    const cleanMsg = (message ?? '').trim();
-    if (!cleanMsg) {
-      return { ok: false, error: '请输入版本快照说明（Commit Message）' };
+  async createSnapshot({ summary, description, message, tag }) {
+    const cleanSummary = (summary ?? message ?? '').trim();
+    const cleanDesc = (description ?? '').trim();
+    if (!cleanSummary) {
+      return { ok: false, error: '请输入提交摘要（Summary），由策划/制作人亲自确认' };
     }
     if (tag && !SAFE_REF_REGEX.test(tag.trim())) {
       return { ok: false, error: '版本号标签仅支持字母、数字、点、横杠和斜杠（例如 v0.1.1-alpha）' };
@@ -181,7 +188,10 @@ export class GitControlService {
     const diffCached = await this.runGit(['diff', '--cached', '--quiet']);
     let committed = false;
     if (!diffCached.ok) {
-      const commitRes = await this.runGit(['commit', '-m', cleanMsg]);
+      const commitArgs = cleanDesc
+        ? ['commit', '-m', cleanSummary, '-m', cleanDesc]
+        : ['commit', '-m', cleanSummary];
+      const commitRes = await this.runGit(commitArgs);
       if (!commitRes.ok) {
         return { ok: false, error: `提交失败: ${commitRes.stderr}` };
       }
@@ -191,7 +201,8 @@ export class GitControlService {
     let createdTag = '';
     if (tag && tag.trim()) {
       const cleanTag = tag.trim();
-      const tagRes = await this.runGit(['tag', '-a', cleanTag, '-m', cleanMsg]);
+      const tagMsg = cleanDesc ? `${cleanSummary}\n\n${cleanDesc}` : cleanSummary;
+      const tagRes = await this.runGit(['tag', '-a', cleanTag, '-m', tagMsg]);
       if (!tagRes.ok) {
         return {
           ok: false,
@@ -351,7 +362,34 @@ export class GitControlService {
     };
   }
 
-  async pushCurrent({ withTags = true } = {}) {
+  async getRollbackPreview({ targetHash }) {
+    const cleanRef = (targetHash ?? '').trim();
+    if (!cleanRef || !SAFE_REF_REGEX.test(cleanRef)) {
+      return { ok: false, error: '无效的目标版本哈希或标签名' };
+    }
+    const diffRes = await this.runGit(['diff', '--name-status', cleanRef, 'HEAD']);
+    if (!diffRes.ok) {
+      return { ok: false, error: `无法对比差异: ${diffRes.stderr}` };
+    }
+    const files = diffRes.stdout
+      ? diffRes.stdout
+          .split(/\r?\n/)
+          .filter(Boolean)
+          .map((line) => {
+            const [status, ...rest] = line.split(/\t/);
+            return { status, file: rest.join('\t') };
+          })
+      : [];
+    return { ok: true, targetHash: cleanRef, files };
+  }
+
+  async pushCurrent({ withTags = true, confirmPush = false } = {}) {
+    if (!confirmPush) {
+      return {
+        ok: false,
+        error: '已启用防误推保护：默认交由 GitHub Desktop 手动 Push，除非明确确认推送。',
+      };
+    }
     const status = await this.getStatus();
     if (!status.remoteUrl) {
       return { ok: false, error: '尚未配置 origin 远程仓库地址' };

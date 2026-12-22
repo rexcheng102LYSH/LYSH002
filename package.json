@@ -7,12 +7,42 @@
   "main": "electron/main.cjs",
   "scripts": {
     "dev": "vite",
+    "app": "npm.cmd run build && electron .",
     "build": "tsc --noEmit && vite build",
     "build:steam": "set VITE_ENABLE_GIT_CONSOLE=false&& tsc --noEmit && vite build",
+    "dist:win": "npm.cmd run build && electron-builder --win dir --config.electronDist=node_modules/electron/dist",
+    "dist:portable": "npm.cmd run build && electron-builder --win portable",
+    "dist:steam": "npm.cmd run build:steam && electron-builder --win portable",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit"
+  },
+  "build": {
+    "appId": "com.rexcheng102lysh.wasteland",
+    "productName": "wasteland",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "server/**/*",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "server/**/*"
+    ],
+    "win": {
+      "target": [
+        "dir",
+        "portable"
+      ],
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "wasteland.exe"
+    }
   },
   "dependencies": {
     "lucide-react": "^0.511.0",
@@ -24,6 +54,8 @@
     "@types/react": "^19.1.2",
     "@types/react-dom": "^19.1.2",
     "@vitejs/plugin-react": "^4.4.1",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
     "typescript": "^5.8.3",
     "vite": "^6.3.5",
     "vitest": "^3.1.3"
