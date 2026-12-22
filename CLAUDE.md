@@ -9,5 +9,5 @@
 
 核心提醒：
 - 官方作品名固定为 **`wasteland`**，禁止改名或影响 `LYSH001` 以外的全局配置。
-- 未经 Rexon 预览确认严禁 `git commit` / `git tag` / `git push`（先预览 `Summary` / `Tag` / `Description`，同意后再由 AI 自动提交推送）。
+- 严格执行 **两回合确认制**（第 1 回合仅原样展示 `Summary` / `Tag` / 中文 `Description` 预览并停手；第 2 回合获 Rexon 再次同意后才执行；日常 push 不打 tag，仅正式版本更新才打 tag；遇远端冲突绝不擅自 `merge` / `rebase` / `force-push`）。
 - 改完代码运行 `npm.cmd run typecheck` 与 `npm.cmd test`，收工前同步更新 `docs/HANDOFF.md`。

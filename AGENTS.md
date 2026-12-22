@@ -25,16 +25,17 @@
 2. **版本回滚零丢失**：任何回滚操作前，必须先基于当前 `HEAD` 创建安全备份标签 `backup/pre-rollback-<时间戳>`；若工作区存在未提交改动，先执行 `git stash push -u`。
 3. **版本号序列与 `Summary` / `Description` 固定格式（Rexon 已拍板）**：
    - **`Summary` 极简纯英文版本号（严禁出现中文与多余说明）**：统一使用标准 SemVer **`v主版本.次版本.修订号-阶段.序号`**（如 `v0.1.0-alpha.2`；每段均为独立整数，`.9` 后直接接 `.10`，**严禁补零或插位如 `02` / `41`**）。阶段演进：`alpha`（内部研发）→ `beta`（封测）→ `demo`（Steam Demo / 新品节）→ `v1.0.0`（Steam 正式发售，去掉后缀）。
-   - **按 Rexon 指示的更新级别递增版本号**：
-     - **日常 push**：仅末尾序号 `+1`（例：`v0.1.0-alpha.2` → `v0.1.0-alpha.3`）；
-     - **小更新（Patch）**：第三位 `+1`，末尾序号归 `1`（例：`v0.1.0-alpha.9` → `v0.1.1-alpha.1`）；
-     - **大更新（Minor）**：第二位 `+1`，第三位归 `0`，末尾序号归 `1`（例：`v0.1.1-alpha.3` → `v0.2.0-alpha.1`）；
-     - **阶段切换 / 正式版**：仅在 Rexon 明确指示时切换 `-beta.1` / `-demo.1` / `v1.0.0`。
-4. **标准“预览 → 同意 → AI 自动更新并 Push”流程**：
-   - **第一步（只读预览）**：Rexon 指示更新级别（如“日常 push / 小更新 / 大更新”）后，AI 必须先查明上一版本节点（最新版本号 tag / 提交记录）到当前工作区的全部真实变更，向 Rexon 展示完整预览：**目标分支与远程 `origin` 状态、变更摘要、`Summary`（纯版本号）、`Tag`（默认与 `Summary` 一致）与分条简体中文 `Description`**（绝不编造未改内容）。
-   - **第二步（等待拍板）**：停下等待 Rexon 确认（或根据 Rexon 意见微调文案）；如即将联网 push 并可能触发系统英文权限框，提前提示 Rexon 点击 `Allow this time`（仅本次允许）。
-   - **第三步（AI 自动执行）**：Rexon 明确回复“同意 push”后，由 AI 自动执行 `git add -A` → `git commit -m "<Summary>" -m "<Description>"` → `git tag -a <Tag> -m "<Summary>"` → `git push -u origin <分支> --follow-tags`，并将最终提交哈希与远端状态回报 Rexon（无需 Rexon 手动复制到 GitHub Desktop）。
-   - *(若 `origin` 尚未绑定，则在预览阶段先提醒 Rexon 提供 GitHub 仓库地址或先在 GitHub Desktop 完成首次 Publish repository。)*
+   - **按 Rexon 指示的更新级别递增版本号（Tag 策略：仅正式版本更新才打 Tag）**：
+     - **日常 push（不打 tag）**：仅末尾序号 `+1`（例：`v0.1.0-alpha.2` → `v0.1.0-alpha.3`）；**仅提交并推送 `main`，不创建 Git tag**。
+     - **小更新（Patch · 打 tag）**：第三位 `+1`，末尾序号归 `1`（例：`v0.1.0-alpha.9` → `v0.1.1-alpha.1`）；打对应版本 tag。
+     - **大更新（Minor · 打 tag）**：第二位 `+1`，第三位归 `0`，末尾序号归 `1`（例：`v0.1.1-alpha.3` → `v0.2.0-alpha.1`）；打对应版本 tag。
+     - **阶段切换 / 正式版（打 tag）**：仅在 Rexon 明确指示时切换 `-beta.1` / `-demo.1` / `v1.0.0` 并打对应版本 tag。
+   - **只在正式版本更新时才打 Tag**：日常推进提交（`alpha.2` / `alpha.3` 等）默认不打 tag；除非 Rexon 明确指定，否则仅在小更新、大更新、阶段切换或正式发售时创建 annotated tag。
+4. **强制“两回合确认制”（先预览 → 再次同意 → 才执行）**：
+   - **硬性禁令**：**严禁把“预览”和“执行 commit/tag/push”放在同一个回合里！** 即使 Rexon 在指令中说了 “go!”、“直接推”、“push 吧”，只要本轮即将写入的**最终版 `Summary`、`Tag`（或“不打 tag”）和简体中文 `Description`** 还没有在**上一条独立回答**中原样展示给 Rexon 确认过，就必须先停在第 1 回合做只读预览，**绝不允许擅自执行**。
+   - **第 1 回合回答（仅只读预览，不动 Git）**：Rexon 指示更新级别（如“日常 push / 小更新 / 大更新”）后，AI 先查明上一版本节点（最新版本号提交 / tag）到当前工作区的全部真实变更，向 Rexon 完整、原样展示：**目标分支与远程 `origin` 状态、变更文件摘要、`Summary`（纯英文版本号）、`Tag`（日常 push 为“不打 tag”，正式版本更新为与 `Summary` 一致）与简体中文 `Description`**（绝不编造未改内容），随后停下等待确认；并提前提示下一步若弹出英文联网权限框请点 `Allow this time`（仅本次允许）。
+   - **第 2 回合回答（再次同意后才执行）**：仅在 Rexon 看完第 1 回合的**原样预览**并明确再次回复同意（如“同意 push”）后，AI 才能一字不差地按已确认文案执行 `git add -A` → `git commit -m "<Summary>" -m "<Description>"` →（仅当预览明确要打 tag 时）`git tag -a <Tag> -m "<Summary>"` → `git push origin <分支>`（打 tag 时加 `--follow-tags`），并将最终提交哈希与远端状态回报 Rexon。
+   - **远端异常绝不擅自“加戏”**：若 `git push` 遇 `rejected / fetch first`、分叉冲突或 `origin` 未绑定，**必须立刻停下并向 Rexon 说明原因与可选方案，严禁擅自执行 `git merge`、`git rebase` 或 `git push --force` 在 History 里制造计划外的额外 commit！**
 
 ## 5. 技术架构红线与验证门禁
 - **已拍板技术栈**：TypeScript（严格模式）+ 无 UI 依赖核心引擎 + React 19 + Canvas VFX + Web Audio + Electron（预留 `steamworks.js`）。

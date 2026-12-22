@@ -40,7 +40,7 @@
 ## 四、绝对红线（新窗口必守）
 1. 官方项目名固定为 **`wasteland`**，严禁擅自改名或另起别名。
 2. 严禁修改任何全局 Git 或全局用户配置（不影响其他项目）。
-3. 未经 Rexon 预览确认，严禁 `git commit` / `git tag` / `git push`；按 `AGENTS.md` 第 4 节执行“**先预览 `Summary`/`Tag`/`Description` → 同意后由 AI 自动提交推送**”。
+3. 严格执行 **两回合确认制**（第 1 回合只原样展示 `Summary`/`Tag`/中文 `Description` 预览并停手；第 2 回合获 Rexon 再次同意后才执行；**日常 push 不打 tag，仅每个正式版本更新/里程碑时才打 tag**；遇远端冲突绝不擅自 `merge`/`rebase`/`force-push`）。
 4. 触发 Antigravity 系统英文权限弹窗前，**先用中文向 Rexon 请示说明**并提示英文按钮含义；`toolSummary` 全中文；内部推理语言不限以保代码质量。
 5. 重大架构调整或新模块先与 Rexon 讨论拍板再动手写代码。
 
