@@ -1106,7 +1106,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  max-width: 440px;
+  max-width: 476px;
 }
 
 .wl-menu-btn {
@@ -1322,4 +1322,428 @@
   padding: 8px 13px;
   font-size: 12.5px;
   white-space: nowrap;
+}
+
+
+/* ==========================================================================
+   本地自动存档 UI：继续游戏点亮态 / 覆盖确认弹窗 / 顶栏返回 / 设置放弃本局 / 三套风格微提示
+   ========================================================================== */
+.wl-menu-btn--continue {
+  border-color: #d9a04b;
+  background: linear-gradient(135deg, rgba(64, 43, 24, 0.94) 0%, rgba(33, 22, 13, 0.94) 100%);
+  color: #fdf0d8;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 228, 178, 0.18);
+}
+
+.wl-menu-btn--continue .wl-menu-btn__icon {
+  background: rgba(234, 179, 8, 0.18);
+  border-color: rgba(251, 191, 36, 0.5);
+  color: #fde047;
+}
+
+.wl-menu-btn--continue:hover {
+  border-color: #fde047;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.56), 0 0 18px rgba(234, 179, 8, 0.25);
+}
+
+.wl-continue-summary {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wl-continue-stats {
+  margin-top: 3px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.wl-continue-stats span {
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid rgba(255, 224, 172, 0.2);
+  color: #f6dfba;
+}
+
+.wl-app-shell[data-art-style='terminal'] .wl-continue-stats span {
+  border-radius: 2px;
+  border-color: rgba(255, 179, 71, 0.42);
+  color: #ffd58a;
+}
+
+.wl-menu-btn__tag--active {
+  background: rgba(34, 197, 94, 0.16);
+  border-color: rgba(74, 222, 128, 0.48);
+  color: #86efac;
+}
+
+.wl-save-notice {
+  margin-top: 10px;
+  max-width: 440px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.wl-save-notice svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.wl-save-notice--warning {
+  background: rgba(220, 38, 38, 0.15);
+  border: 1px solid rgba(248, 113, 113, 0.52);
+  color: #fecaca;
+}
+
+.wl-save-notice--info {
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(125, 211, 252, 0.45);
+  color: #bae6fd;
+}
+
+.wl-hud-btn--return {
+  border-color: rgba(183, 134, 68, 0.52);
+  background: rgba(38, 28, 19, 0.92);
+  color: #f3dfbe;
+  white-space: nowrap;
+}
+
+.wl-hud-btn--return:hover {
+  border-color: #f5b952;
+  background: rgba(54, 38, 24, 0.96);
+}
+
+/* 设置弹窗内本地存档信息与放弃本局 */
+.wl-setting-row--save {
+  border-color: rgba(183, 134, 68, 0.36);
+  background: rgba(217, 151, 68, 0.06);
+}
+
+.wl-save-path-code {
+  display: inline-block;
+  margin-top: 6px;
+  max-width: 100%;
+  padding: 3px 8px;
+  border-radius: 5px;
+  font-family: Consolas, monospace;
+  font-size: 11px;
+  background: rgba(0, 0, 0, 0.36);
+  border: 1px solid rgba(201, 151, 76, 0.28);
+  color: #f3d5a5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wl-setting-row--danger {
+  border-color: rgba(239, 68, 68, 0.42);
+  background: rgba(127, 29, 29, 0.14);
+}
+
+.wl-setting-row--danger .wl-setting-row__icon {
+  background: rgba(220, 38, 38, 0.2);
+  color: #fca5a5;
+}
+
+.wl-btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(248, 113, 113, 0.65);
+  background: rgba(153, 27, 27, 0.35);
+  color: #fee2e2;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: filter 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.wl-btn-danger:hover {
+  background: rgba(185, 28, 28, 0.55);
+  border-color: #fca5a5;
+}
+
+.wl-btn-danger--solid {
+  background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+  border-color: #fca5a5;
+  color: #fff5f5;
+  box-shadow: 0 6px 18px rgba(185, 28, 28, 0.35);
+}
+
+.wl-btn-danger--solid:hover {
+  filter: brightness(1.08);
+}
+
+.wl-abandon-confirm-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.wl-abandon-confirm-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fca5a5;
+}
+
+/* 覆盖存档二次确认弹窗 */
+.wl-confirm-backdrop {
+  z-index: 130;
+}
+
+.wl-confirm-modal {
+  width: min(500px, 92vw);
+  border-radius: 14px;
+  padding: 20px 22px;
+  border: 1.5px solid var(--border-brass);
+  background: #1c130d;
+  color: #f4e6d0;
+  box-shadow: 0 28px 68px rgba(0, 0, 0, 0.88);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.wl-confirm-modal--dossier {
+  background: linear-gradient(180deg, #2b1d13 0%, #19100a 100%);
+  border: 2px solid #c9974c;
+}
+
+.wl-confirm-modal--terminal {
+  background: #0b0804;
+  border: 2px solid #ffb347;
+  border-radius: 4px;
+  color: #ffca73;
+  box-shadow: 0 0 38px rgba(255, 179, 71, 0.24), 0 24px 60px rgba(0, 0, 0, 0.92);
+}
+
+.wl-confirm-modal--journal {
+  background: linear-gradient(180deg, #352316 0%, #22160e 100%);
+  border: 2px solid #d2ad71;
+  outline: 1px dashed rgba(243, 225, 187, 0.34);
+  outline-offset: -6px;
+}
+
+.wl-confirm-modal__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.wl-confirm-modal__head > div {
+  flex: 1;
+}
+
+.wl-confirm-modal__head h3 {
+  font-size: 17px;
+  font-family: var(--font-display);
+}
+
+.wl-confirm-modal__head p {
+  margin-top: 3px;
+  font-size: 12px;
+  opacity: 0.76;
+  line-height: 1.45;
+}
+
+.wl-confirm-modal__icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  color: #fbbf24;
+  flex-shrink: 0;
+}
+
+.wl-confirm-summary-card {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(201, 151, 76, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wl-confirm-summary-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12.5px;
+}
+
+.wl-confirm-summary-row span {
+  opacity: 0.7;
+  white-space: nowrap;
+}
+
+.wl-confirm-summary-row strong {
+  text-align: right;
+  font-weight: 700;
+}
+
+.wl-confirm-modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* 三套美术风格适配的轻量自动存档微提示浮标 */
+@keyframes wlAutosaveFade {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+  }
+  12% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  82% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+.wl-autosave-toast {
+  position: fixed;
+  top: 66px;
+  right: 18px;
+  z-index: 80;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(201, 151, 76, 0.65);
+  background: rgba(24, 16, 11, 0.94);
+  color: #f6e4c6;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(6px);
+  animation: wlAutosaveFade 2.4s ease forwards;
+}
+
+.wl-app-shell[data-reduce-motion='true'] .wl-autosave-toast {
+  animation: none;
+}
+
+.wl-autosave-toast__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 8px rgba(74, 222, 128, 0.8);
+  flex-shrink: 0;
+}
+
+.wl-autosave-toast--warning {
+  border-color: rgba(248, 113, 113, 0.72);
+  color: #fecaca;
+}
+
+.wl-autosave-toast--warning .wl-autosave-toast__dot {
+  background: #f87171;
+  box-shadow: 0 0 8px rgba(248, 113, 113, 0.85);
+}
+
+.wl-autosave-toast__body {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.wl-autosave-toast__body strong {
+  font-weight: 800;
+  letter-spacing: 0.4px;
+}
+
+.wl-autosave-toast__body span {
+  opacity: 0.8;
+  font-size: 11.5px;
+}
+
+/* 方案 A：荒原赏金档案柜风格微提示与继续按钮 */
+.wl-app-shell[data-art-style='dossier'] .wl-autosave-toast {
+  background: linear-gradient(180deg, rgba(50, 33, 20, 0.96) 0%, rgba(27, 17, 10, 0.96) 100%);
+  border: 1.5px solid #cfa058;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 224, 172, 0.2);
+}
+
+/* 方案 B：避难所废土终端风格微提示与继续按钮 */
+.wl-app-shell[data-art-style='terminal'] .wl-menu-btn--continue {
+  border-radius: 3px;
+  border: 1.5px solid #ffb347;
+  background: rgba(255, 179, 71, 0.13);
+  color: #ffd58a;
+  box-shadow: 0 0 18px rgba(255, 179, 71, 0.24);
+}
+
+.wl-app-shell[data-art-style='terminal'] .wl-menu-btn__tag--active {
+  border-radius: 2px;
+  background: rgba(255, 179, 71, 0.18);
+  border-color: #ffb347;
+  color: #ffe0a3;
+}
+
+.wl-app-shell[data-art-style='terminal'] .wl-autosave-toast {
+  border-radius: 3px;
+  background: rgba(11, 8, 4, 0.96);
+  border: 1.5px solid #ffb347;
+  color: #ffd180;
+  font-family: Consolas, monospace;
+  box-shadow: 0 0 20px rgba(255, 179, 71, 0.32);
+}
+
+.wl-app-shell[data-art-style='terminal'] .wl-autosave-toast__dot {
+  background: #ffb347;
+  box-shadow: 0 0 10px #ffb347;
+}
+
+.wl-app-shell[data-art-style='terminal'] .wl-save-path-code,
+.wl-app-shell[data-art-style='terminal'] .wl-confirm-summary-card,
+.wl-app-shell[data-art-style='terminal'] .wl-btn-danger,
+.wl-app-shell[data-art-style='terminal'] .wl-save-notice {
+  border-radius: 3px;
+}
+
+/* 方案 C：枪手旅途手札风格微提示与继续按钮 */
+.wl-app-shell[data-art-style='journal'] .wl-menu-btn--continue {
+  background: linear-gradient(180deg, #472e1c 0%, #2d1c11 100%);
+  border: 1.5px solid #e0ba7c;
+  outline: 1px dashed rgba(245, 229, 195, 0.38);
+  outline-offset: -4px;
+}
+
+.wl-app-shell[data-art-style='journal'] .wl-autosave-toast {
+  background: linear-gradient(180deg, rgba(65, 42, 26, 0.96) 0%, rgba(39, 25, 15, 0.96) 100%);
+  border: 1.5px solid #d5b27a;
+  outline: 1px dashed rgba(245, 229, 195, 0.35);
+  outline-offset: -4px;
+  color: #f6e7c8;
 }

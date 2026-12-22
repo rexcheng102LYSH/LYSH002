@@ -48,6 +48,7 @@ export function createNewRun(seed?: number): RunState {
     currentFloor: 0,
 
     combat: null,
+    combatEntry: null,
     reward: null,
     shop: null,
     activeEvent: null,
@@ -134,6 +135,7 @@ export function enterMapNode(run: RunState, nodeId: string): RunState {
     currentNodeId: nodeId,
     currentFloor: target.floor,
     combat: null,
+    combatEntry: null,
     reward: null,
     shop: null,
     activeEvent: null,
@@ -171,10 +173,18 @@ export function enterMapNode(run: RunState, nodeId: string): RunState {
       seed,
     });
 
+    const combatEntry = {
+      encounterTier: tier,
+      encounterName: encounter.name,
+      enemyTemplateIds: [...encounter.enemyIds],
+      combatSeed: seed,
+    };
+
     return {
       ...baseRun,
       screen: 'combat',
       combat,
+      combatEntry,
     };
   }
 
@@ -238,6 +248,7 @@ function finalizeCombatVictory(run: RunState): RunState {
       dogHp: run.dogMaxHp,
       bullets: run.combat.bullets,
       combat: null,
+      combatEntry: null,
       screen: 'victory',
       stats: nextStats,
     };
@@ -288,6 +299,7 @@ function finalizeCombatVictory(run: RunState): RunState {
     dogHp: run.dogMaxHp, // 规则 2：狗是被【击昏】的，战斗后恢复至 30 生命值
     bullets: run.combat.bullets,
     combat: null,
+    combatEntry: null,
     reward,
     screen: 'reward',
     stats: nextStats,
@@ -345,6 +357,7 @@ export function endCombatTurn(run: RunState): RunState {
   if (nextCombat.phase === 'defeat') {
     return {
       ...updated,
+      combatEntry: null,
       screen: 'defeat',
     };
   }

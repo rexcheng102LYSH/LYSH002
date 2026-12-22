@@ -8,11 +8,13 @@ import {
   GitBranch,
   VolumeX,
   Map as MapIcon,
-  RotateCcw,
+  Save,
+  Home,
   Settings,
 } from 'lucide-react';
 import { GAME_CONSTANTS } from '../data/constants';
 import type { RunState } from '../engine/types';
+import { gitClient } from '../services/gitClient';
 
 interface TopBarProps {
   run: RunState;
@@ -41,11 +43,17 @@ export const TopBar: React.FC<TopBarProps> = ({
   const shownDogHp = run.combat ? run.combat.dogHp : run.dogHp;
   const shownPlayerHp = run.combat ? run.combat.playerHp : run.hp;
   const shownBullets = run.combat ? run.combat.bullets : run.bullets;
+  const isEndScreen = run.screen === 'victory' || run.screen === 'defeat';
+  const showGitBtn = gitClient.isEnabled();
 
   return (
     <header className="wl-topbar">
       <div className="wl-topbar__left">
-        <div className="wl-brand-chip" title="返回主菜单" onClick={onBackToTitle}>
+        <div
+          className="wl-brand-chip"
+          title={isEndScreen ? '返回主菜单' : '保存并返回主菜单'}
+          onClick={onBackToTitle}
+        >
           <span className="wl-brand-chip__title">wasteland</span>
           <span className="wl-brand-chip__code">LYSH001</span>
         </div>
@@ -62,17 +70,21 @@ export const TopBar: React.FC<TopBarProps> = ({
           title="阿拉斯加生命值（玩家格挡优先帮狗挡伤，击昏溢出免伤，战后恢复满血）"
         >
           <Dog size={15} />
-          <span>
-            {dogStunned ? '已击昏' : `${shownDogHp} / ${run.dogMaxHp}`}
-          </span>
+          <span>{dogStunned ? '已击昏' : `${shownDogHp} / ${run.dogMaxHp}`}</span>
         </div>
 
-        <div className="wl-stat-pill wl-stat-pill--gold" title="废土现金（可在小贩处购买子弹、卡牌与遗物）">
+        <div
+          className="wl-stat-pill wl-stat-pill--gold"
+          title="废土现金（可在小贩处购买子弹、卡牌与遗物）"
+        >
           <DollarSign size={15} />
           <span>{run.gold}$</span>
         </div>
 
-        <div className="wl-stat-pill wl-stat-pill--ammo" title="【子弹】跨战斗消耗型资源，小贩售价 12-18$">
+        <div
+          className="wl-stat-pill wl-stat-pill--ammo"
+          title="【子弹】跨战斗消耗型资源，小贩售价 12-18$"
+        >
           <Crosshair size={15} />
           <span>子弹 ×{shownBullets}</span>
         </div>
@@ -109,31 +121,38 @@ export const TopBar: React.FC<TopBarProps> = ({
           <span>牌库 ({run.deck.length})</span>
         </button>
 
-        <button
-          type="button"
-          className="wl-hud-btn wl-hud-btn--git"
-          onClick={onOpenGit}
-          title="测试版内置 Git 版本更新与安全回滚控制台（快捷键 F9）"
-        >
-          <GitBranch size={15} />
-          <span>Git {gitShortHash ? `#${gitShortHash}` : '控制台'}</span>
-          {gitDirty && <span className="wl-dirty-dot" title="工作区有未提交修改" />}
-        </button>
+        {showGitBtn && (
+          <button
+            type="button"
+            className="wl-hud-btn wl-hud-btn--git"
+            onClick={onOpenGit}
+            title="测试版内置 Git 版本更新与安全回滚控制台（快捷键 F9）"
+          >
+            <GitBranch size={15} />
+            <span>Git {gitShortHash ? `#${gitShortHash}` : '控制台'}</span>
+            {gitDirty && <span className="wl-dirty-dot" title="工作区有未提交修改" />}
+          </button>
+        )}
 
         <button
           type="button"
-          className="wl-hud-btn wl-hud-btn--icon"
+          className="wl-hud-btn wl-hud-btn--return"
           onClick={onBackToTitle}
-          title="返回主界面"
+          title={
+            isEndScreen
+              ? '返回主菜单'
+              : '已按房间边界自动存档；返回主菜单后可随时继续（战斗或房间内操作将在继续时回到该房间入口）'
+          }
         >
-          <RotateCcw size={15} />
+          {isEndScreen ? <Home size={14} /> : <Save size={14} />}
+          <span>{isEndScreen ? '返回主菜单' : '保存并返回主菜单'}</span>
         </button>
 
         <button
           type="button"
           className="wl-hud-btn wl-hud-btn--gear"
           onClick={onOpenSettings}
-          title="系统设置：切换三套美术风格 / 开关游戏声音"
+          title="系统设置：切换三套美术风格 / 开关声音 / 放弃本局"
         >
           <Settings size={15} className="wl-gear-spin" />
           <span>设置</span>

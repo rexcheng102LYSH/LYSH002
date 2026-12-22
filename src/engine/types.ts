@@ -128,15 +128,15 @@ export interface RelicDefinition {
   description: string;
   icon: string;
   effect:
-    | { kind: 'combat_start_block'; amount: number }
-    | { kind: 'combat_start_strength'; amount: number }
-    | { kind: 'combat_start_draw'; amount: number }
-    | { kind: 'combat_start_bullets'; amount: number }
-    | { kind: 'post_combat_heal'; amount: number }
-    | { kind: 'dog_max_hp_bonus'; amount: number }
-    | { kind: 'bullet_damage_bonus'; amount: number }
-    | { kind: 'dog_bite_bonus'; amount: number }
-    | { kind: 'gold_reward_bonus'; percent: number };
+  | { kind: 'combat_start_block'; amount: number }
+  | { kind: 'combat_start_strength'; amount: number }
+  | { kind: 'combat_start_draw'; amount: number }
+  | { kind: 'combat_start_bullets'; amount: number }
+  | { kind: 'post_combat_heal'; amount: number }
+  | { kind: 'dog_max_hp_bonus'; amount: number }
+  | { kind: 'bullet_damage_bonus'; amount: number }
+  | { kind: 'dog_bite_bonus'; amount: number }
+  | { kind: 'gold_reward_bonus'; percent: number };
 }
 
 export type CombatEvent =
@@ -147,6 +147,13 @@ export type CombatEvent =
   | { type: 'dog_stunned'; absorbed: number; damage: number; overflowNegated: number; enemyName: string }
   | { type: 'player_damaged'; absorbed: number; damage: number; playerHpAfter: number; enemyName: string }
   | { type: 'info'; text: string };
+
+export interface CombatEntryMeta {
+  encounterTier: EnemyTier;
+  encounterName: string;
+  enemyTemplateIds: string[];
+  combatSeed: number;
+}
 
 export interface CombatState {
   encounterTier: EnemyTier;
@@ -273,6 +280,7 @@ export interface RunState {
 
   // 当前子场景状态
   combat: CombatState | null;
+  combatEntry: CombatEntryMeta | null;
   reward: RewardState | null;
   shop: ShopState | null;
   activeEvent: WastelandEvent | null;

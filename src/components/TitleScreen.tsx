@@ -9,21 +9,45 @@ import {
   Map as MapIcon,
   Shield,
   SlidersHorizontal,
+  AlertTriangle,
+  Info,
 } from 'lucide-react';
 import { getArtUrl } from '../data/artManifest';
+import { GAME_CONSTANTS } from '../data/constants';
+import type { SaveSummary } from '../engine/saveCodec';
+
+export interface TitleSaveNotice {
+  kind: 'info' | 'warning';
+  text: string;
+}
 
 interface TitleScreenProps {
   codexEntryCount: number;
-  hasSavedRun: boolean;
+  savedSummary: SaveSummary | null;
+  saveNotice?: TitleSaveNotice | null;
   onStartRun: (seed?: number) => void;
   onContinueRun: () => void;
   onOpenCodex: () => void;
   onQuitGame: () => void;
 }
 
+function formatSavedTime(timestamp: number): string {
+  const diffSec = Math.max(0, Math.floor((Date.now() - timestamp) / 1000));
+  if (diffSec < 60) return '刚刚';
+  if (diffSec < 3600) return `${Math.floor(diffSec / 60)} 分钟前`;
+  if (diffSec < 86400) return `${Math.floor(diffSec / 3600)} 小时前`;
+  const d = new Date(timestamp);
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mi = String(d.getMinutes()).padStart(2, '0');
+  return `${mm}-${dd} ${hh}:${mi}`;
+}
+
 export const TitleScreen: React.FC<TitleScreenProps> = ({
   codexEntryCount,
-  hasSavedRun,
+  savedSummary,
+  saveNotice,
   onStartRun,
   onContinueRun,
   onOpenCodex,
@@ -34,6 +58,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   const [quitNotice, setQuitNotice] = useState(false);
   const heroArt = getArtUrl('hero_gunslinger');
   const dogArt = getArtUrl('companion_alaskan');
+  const hasSavedRun = Boolean(savedSummary);
 
   const handleStart = () => {
     const parsed = parseInt(seedInput.trim(), 10);
@@ -72,25 +97,59 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               </span>
               <span className="wl-menu-btn__text">
                 <strong>开始新游戏</strong>
-                <small>踏入第一幕废土荒原</small>
+                <small>
+                  {hasSavedRun
+                    ? '踏入全新废土荒原（开始前将提示确认覆盖旧档）'
+                    : '踏入第一幕废土荒原'}
+                </small>
               </span>
             </button>
 
             <button
               type="button"
-              className="wl-menu-btn wl-menu-btn--secondary"
+              className={`wl-menu-btn ${hasSavedRun ? 'wl-menu-btn--continue' : 'wl-menu-btn--secondary'}`}
               disabled={!hasSavedRun}
               onClick={onContinueRun}
-              title={hasSavedRun ? '载入上次未完成的旅程' : '暂无本地存档（存档系统即将接入）'}
+              title={
+                savedSummary
+                  ? `载入存档：${savedSummary.sceneLabel}（种子 #${savedSummary.seed}，牌库 ${savedSummary.deckCount} 张，遗物 ${savedSummary.relicCount} 件）`
+                  : '暂无进行中的本地存档'
+              }
             >
               <span className="wl-menu-btn__icon">
                 <RotateCw size={18} />
               </span>
               <span className="wl-menu-btn__text">
                 <strong>继续游戏</strong>
-                <small>{hasSavedRun ? '恢复上次废土征途' : '暂无存档'}</small>
+                {savedSummary ? (
+                  <>
+                    <small className="wl-continue-summary">
+                      {savedSummary.sceneLabel} · 种子 #{savedSummary.seed}
+                    </small>
+                    <span className="wl-continue-stats">
+                      <span>
+                        ♥ {savedSummary.hp}/{savedSummary.maxHp}
+                      </span>
+                      <span>
+                        🐕 {savedSummary.dogHp}/{savedSummary.dogMaxHp}
+                      </span>
+                      <span>{savedSummary.gold}$</span>
+                      <span>弹×{savedSummary.bullets}</span>
+                      <span>牌 {savedSummary.deckCount}</span>
+                    </span>
+                  </>
+                ) : (
+                  <small>暂无进行中的旅程</small>
+                )}
               </span>
-              {!hasSavedRun && <span className="wl-menu-btn__tag">待接入存档</span>}
+              {savedSummary ? (
+                <span className="wl-menu-btn__tag wl-menu-btn__tag--active">
+                  {savedSummary.floor}/{GAME_CONSTANTS.MAP_TOTAL_FLOORS}层 ·{' '}
+                  {formatSavedTime(savedSummary.savedAt)}
+                </span>
+              ) : (
+                <span className="wl-menu-btn__tag">空槽位</span>
+              )}
             </button>
 
             <button
@@ -122,6 +181,16 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               </span>
             </button>
           </nav>
+
+          {saveNotice && (
+            <div
+              className={`wl-save-notice wl-save-notice--${saveNotice.kind}`}
+              role={saveNotice.kind === 'warning' ? 'alert' : 'status'}
+            >
+              {saveNotice.kind === 'warning' ? <AlertTriangle size={15} /> : <Info size={15} />}
+              <span>{saveNotice.text}</span>
+            </div>
+          )}
 
           {quitNotice && (
             <div className="wl-quit-notice">

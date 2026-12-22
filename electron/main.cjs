@@ -7,8 +7,35 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { initSteamworks } = require('./steamworks-bridge.cjs');
+const { SaveService, ACCOUNT_ID_REGEX } = require('./save-service.cjs');
 
 const ENABLE_GIT_CONSOLE = process.env.VITE_ENABLE_GIT_CONSOLE !== 'false';
+let activeSteamAccountId = 'local';
+let saveServiceInstance = null;
+
+function resolveSteamAccountId(steamClient) {
+  try {
+    const raw = steamClient?.localplayer?.getSteamId?.();
+    const id64 =
+      typeof raw === 'object' && raw !== null
+        ? String(raw.steamId64 ?? raw.accountId ?? '')
+        : String(raw ?? '');
+    const candidate = id64 ? `steam_${id64}` : 'local';
+    return ACCOUNT_ID_REGEX.test(candidate) ? candidate : 'local';
+  } catch {
+    return 'local';
+  }
+}
+
+function getSaveService() {
+  if (!saveServiceInstance) {
+    saveServiceInstance = new SaveService({
+      baseDir: path.join(app.getPath('userData'), 'saves'),
+      accountId: activeSteamAccountId,
+    });
+  }
+  return saveServiceInstance;
+}
 
 function findGitRepoRoot() {
   if (process.env.WASTELAND_REPO_ROOT && fs.existsSync(path.join(process.env.WASTELAND_REPO_ROOT, '.git'))) {
@@ -77,6 +104,14 @@ ipcMain.handle('app:quit', () => {
   return { ok: true };
 });
 
+// 本地自动存档与历史战绩 IPC（正式发行版与测试版均常驻启用）
+ipcMain.handle('save:load', () => getSaveService().loadCurrentRun());
+ipcMain.handle('save:write', (_e, saveData) => getSaveService().saveCurrentRun(saveData));
+ipcMain.handle('save:clear', () => getSaveService().clearCurrentRun());
+ipcMain.handle('save:history:list', (_e, limit) => getSaveService().loadRunHistory(limit));
+ipcMain.handle('save:history:append', (_e, record) => getSaveService().appendRunHistory(record));
+ipcMain.handle('save:info', () => getSaveService().getStorageInfo());
+
 if (ENABLE_GIT_CONSOLE) {
   ipcMain.handle('git:status', async () => (await getGitService()).getStatus());
   ipcMain.handle('git:history', async (_e, limit) => (await getGitService()).getHistory(limit));
@@ -92,7 +127,10 @@ if (ENABLE_GIT_CONSOLE) {
 }
 
 app.whenReady().then(() => {
-  initSteamworks();
+  const steamClient = initSteamworks();
+  activeSteamAccountId = resolveSteamAccountId(steamClient);
+  saveServiceInstance = null;
+  getSaveService();
   createWindow();
 
   app.on('activate', () => {

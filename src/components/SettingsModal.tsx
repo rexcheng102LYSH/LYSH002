@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   X,
   Settings,
@@ -12,6 +12,9 @@ import {
   Sliders,
   GitBranch,
   ArrowUpRight,
+  HardDrive,
+  Flag,
+  AlertTriangle,
 } from 'lucide-react';
 import {
   ART_STYLE_OPTIONS,
@@ -21,12 +24,18 @@ import {
 } from '../services/settings';
 import { audioEngine } from '../services/audioEngine';
 import { gitClient, type GitStatusResponse } from '../services/gitClient';
+import type { SaveStorageInfo } from '../services/saveClient';
 
 interface SettingsModalProps {
   onClose: () => void;
   onOpenCodex?: () => void;
   gitStatus?: GitStatusResponse | null;
   onOpenGit?: () => void;
+  inActiveRun?: boolean;
+  currentRunLabel?: string | null;
+  storageInfo?: SaveStorageInfo | null;
+  historyCount?: number;
+  onAbandonRun?: () => void;
 }
 
 const STYLE_TAGS: Record<ArtStyle, string[]> = {
@@ -114,8 +123,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onOpenCodex,
   gitStatus,
   onOpenGit,
+  inActiveRun = false,
+  currentRunLabel = null,
+  storageInfo = null,
+  historyCount = 0,
+  onAbandonRun,
 }) => {
   const settings = useSettings();
+  const [confirmAbandon, setConfirmAbandon] = useState(false);
   const showGitSection = gitClient.isEnabled() && Boolean(onOpenGit);
 
   useEffect(() => {
@@ -310,7 +325,95 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
           </section>
 
-          {/* 3. 测试版内置 Git 版本控制（Steam 正式版自动隐藏） */}
+          {/* 3. 本地自动存档与当前旅程 */}
+          <section className="wl-settings-section">
+            <div className="wl-settings-section__head">
+              <HardDrive size={16} />
+              <h3>本地自动存档与当前旅程</h3>
+            </div>
+
+            <div className="wl-settings-toggles">
+              <div className="wl-setting-row wl-setting-row--save">
+                <div className="wl-setting-row__icon">
+                  <HardDrive size={19} />
+                </div>
+                <div className="wl-setting-row__text">
+                  <strong>
+                    {storageInfo?.backend === 'electron-fs'
+                      ? '本地原子文件存档（双备份防坏档）'
+                      : '浏览器本地存储（开发预览模式）'}
+                    {historyCount > 0 && (
+                      <span className="wl-git-chip">已归档 {historyCount} 局战绩</span>
+                    )}
+                  </strong>
+                  <span>
+                    开新局、进房间、战斗胜利进战利品页与离开房间回地图时自动保存；房间/战斗内操作不覆盖房间入口存档。
+                  </span>
+                  {storageInfo && (
+                    <code className="wl-save-path-code" title={storageInfo.saveDir}>
+                      存档位置：{storageInfo.saveDir}
+                    </code>
+                  )}
+                </div>
+              </div>
+
+              {inActiveRun && onAbandonRun && (
+                <div className="wl-setting-row wl-setting-row--danger">
+                  <div className="wl-setting-row__icon">
+                    <Flag size={19} />
+                  </div>
+                  <div className="wl-setting-row__text">
+                    <strong>
+                      放弃本局旅程
+                      {currentRunLabel && (
+                        <span className="wl-git-chip is-dirty">{currentRunLabel}</span>
+                      )}
+                    </strong>
+                    <span>
+                      立即终止当前冒险、删除本地存档并将本局记录为「已放弃」归档至历史战绩。
+                    </span>
+                  </div>
+                  <div className="wl-setting-row__actions">
+                    {!confirmAbandon ? (
+                      <button
+                        type="button"
+                        className="wl-btn-danger"
+                        onClick={() => setConfirmAbandon(true)}
+                      >
+                        放弃本局
+                      </button>
+                    ) : (
+                      <div className="wl-abandon-confirm-bar">
+                        <span className="wl-abandon-confirm-hint">
+                          <AlertTriangle size={13} />
+                          <span>确认删档？</span>
+                        </span>
+                        <button
+                          type="button"
+                          className="wl-mini-action-btn"
+                          onClick={() => setConfirmAbandon(false)}
+                        >
+                          取消
+                        </button>
+                        <button
+                          type="button"
+                          className="wl-btn-danger wl-btn-danger--solid"
+                          onClick={() => {
+                            setConfirmAbandon(false);
+                            onAbandonRun();
+                          }}
+                        >
+                          确认放弃
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          </section>
+
+          {/* 4. 测试版内置 Git 版本控制（Steam 正式版自动隐藏） */}
           {showGitSection && (
             <section className="wl-settings-section">
               <div className="wl-settings-section__head">

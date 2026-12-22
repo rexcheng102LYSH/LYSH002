@@ -4,6 +4,15 @@ contextBridge.exposeInMainWorld('electronApp', {
   quit: () => ipcRenderer.invoke('app:quit'),
 });
 
+contextBridge.exposeInMainWorld('electronSave', {
+  loadCurrentRun: () => ipcRenderer.invoke('save:load'),
+  saveCurrentRun: (saveData) => ipcRenderer.invoke('save:write', saveData),
+  clearCurrentRun: () => ipcRenderer.invoke('save:clear'),
+  loadRunHistory: (limit) => ipcRenderer.invoke('save:history:list', limit),
+  appendRunHistory: (record) => ipcRenderer.invoke('save:history:append', record),
+  getStorageInfo: () => ipcRenderer.invoke('save:info'),
+});
+
 contextBridge.exposeInMainWorld('electronGit', {
   status: () => ipcRenderer.invoke('git:status'),
   history: (limit) => ipcRenderer.invoke('git:history', limit),
