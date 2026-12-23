@@ -5,9 +5,7 @@ import {
   Volume2,
   VolumeX,
   Sparkles,
-  Check,
   BookOpen,
-  Palette,
   Play,
   Sliders,
   GitBranch,
@@ -16,12 +14,7 @@ import {
   Flag,
   AlertTriangle,
 } from 'lucide-react';
-import {
-  ART_STYLE_OPTIONS,
-  settingsStore,
-  useSettings,
-  type ArtStyle,
-} from '../services/settings';
+import { settingsStore, useSettings } from '../services/settings';
 import { audioEngine } from '../services/audioEngine';
 import { gitClient, type GitStatusResponse } from '../services/gitClient';
 import type { SaveStorageInfo } from '../services/saveClient';
@@ -36,86 +29,6 @@ interface SettingsModalProps {
   storageInfo?: SaveStorageInfo | null;
   historyCount?: number;
   onAbandonRun?: () => void;
-}
-
-const STYLE_TAGS: Record<ArtStyle, string[]> = {
-  dossier: ['WANTED 通缉令', '胡桃木与牛皮纸', '黄铜铆钉', '朱红印章'],
-  terminal: ['琥珀色 CRT', '扫描线雷达', '线框遥测', '终端键控'],
-  journal: ['皮革双页手札', '铅笔素描框', '楷体批注', '书签折角'],
-};
-
-function renderMiniPreview(style: ArtStyle) {
-  if (style === 'dossier') {
-    return (
-      <div className="wl-style-mini wl-style-mini--dossier" aria-hidden="true">
-        <div className="wl-mini-folder-tabs">
-          <span className="is-on" />
-          <span />
-          <span />
-        </div>
-        <div className="wl-mini-dossier-sheet">
-          <div className="wl-mini-wanted">
-            <span className="wl-mini-pin" />
-            <div className="wl-mini-wanted-hd">WANTED</div>
-            <div className="wl-mini-wanted-box" />
-            <div className="wl-mini-stamp" />
-          </div>
-          <div className="wl-mini-dossier-lines">
-            <i />
-            <i />
-            <i />
-            <i className="short" />
-          </div>
-        </div>
-      </div>
-    );
-  }
-  if (style === 'terminal') {
-    return (
-      <div className="wl-style-mini wl-style-mini--terminal" aria-hidden="true">
-        <div className="wl-mini-term-bar">
-          <span>WASTE-OS // CRT</span>
-          <i className="wl-mini-led" />
-        </div>
-        <div className="wl-mini-term-grid">
-          <div className="wl-mini-term-lines">
-            <span className="hl">&gt; QUERY_DB</span>
-            <i />
-            <i />
-            <i className="short" />
-          </div>
-          <svg viewBox="0 0 48 48" className="wl-mini-radar">
-            <circle cx="24" cy="24" r="20" />
-            <circle cx="24" cy="24" r="11" />
-            <line x1="24" y1="24" x2="24" y2="4" className="sweep" />
-            <polygon points="18,30 24,14 30,30" />
-          </svg>
-        </div>
-      </div>
-    );
-  }
-  return (
-    <div className="wl-style-mini wl-style-mini--journal" aria-hidden="true">
-      <div className="wl-mini-ribbons">
-        <i style={{ background: '#8f3020' }} />
-        <i style={{ background: '#9c7830' }} />
-        <i style={{ background: '#3d6142' }} />
-      </div>
-      <div className="wl-mini-book">
-        <div className="wl-mini-page wl-mini-page--l">
-          <span className="wl-mini-tape" />
-          <div className="wl-mini-sketch" />
-          <i />
-        </div>
-        <div className="wl-mini-page wl-mini-page--r">
-          <i />
-          <i className="red" />
-          <i />
-          <span className="wl-mini-curl" />
-        </div>
-      </div>
-    </div>
-  );
 }
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
@@ -144,11 +57,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [onClose]);
 
-  const handleSelectStyle = (style: ArtStyle) => {
-    settingsStore.update({ artStyle: style });
-    audioEngine.playStyleCue(style);
-  };
-
   const handleToggleSound = () => {
     const next = !settings.soundEnabled;
     audioEngine.muted = !next;
@@ -171,7 +79,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   return (
     <div className="wl-modal-backdrop wl-settings-backdrop" onClick={onClose}>
       <div
-        className={`wl-settings-modal wl-settings-modal--${settings.artStyle}`}
+        className="wl-settings-modal"
         role="dialog"
         aria-modal="true"
         aria-label="游戏设置"
@@ -185,7 +93,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </span>
             <div>
               <h2>荒原系统设置</h2>
-              <p>实时切换三套美术方案、控制游戏音效与视觉辅助，设置自动本地保存</p>
+              <p>控制游戏音效、护眼动效与本地存档管理，设置自动本地保存</p>
             </div>
           </div>
           <button
@@ -199,55 +107,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </header>
 
         <div className="wl-settings-body">
-          {/* 1. 三套美术方案切换 */}
-          <section className="wl-settings-section">
-            <div className="wl-settings-section__head">
-              <Palette size={16} />
-              <h3>美术风格方案（实时生效 · 全界面 &amp; 废土图鉴同步切换）</h3>
-            </div>
-
-            <div className="wl-style-grid">
-              {ART_STYLE_OPTIONS.map((opt, idx) => {
-                const active = settings.artStyle === opt.id;
-                const letter = idx === 0 ? 'A' : idx === 1 ? 'B' : 'C';
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    className={`wl-style-card ${active ? 'is-active' : ''}`}
-                    onClick={() => handleSelectStyle(opt.id)}
-                  >
-                    <div className="wl-style-card__top">
-                      <span className="wl-style-card__letter">方案 {letter}</span>
-                      {active ? (
-                        <span className="wl-style-card__active-pill">
-                          <Check size={12} />
-                          <span>使用中</span>
-                        </span>
-                      ) : (
-                        <span className="wl-style-card__switch-hint">点击切换</span>
-                      )}
-                    </div>
-
-                    {renderMiniPreview(opt.id)}
-
-                    <div className="wl-style-card__info">
-                      <strong>{opt.name}</strong>
-                      <p>{opt.subtitle}</p>
-                    </div>
-
-                    <div className="wl-style-card__tags">
-                      {STYLE_TAGS[opt.id].map((tag) => (
-                        <span key={tag}>{tag}</span>
-                      ))}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* 2. 游戏声音与视觉舒适设置 */}
+          {/* 1. 游戏声音与视觉舒适设置 */}
           <section className="wl-settings-section">
             <div className="wl-settings-section__head">
               <Sliders size={16} />
@@ -294,17 +154,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </div>
               </div>
 
-              {/* 减弱动效与扫描线 */}
+              {/* 护眼减弱动效 */}
               <div className={`wl-setting-row ${settings.reduceMotion ? 'is-on' : ''}`}>
                 <div className="wl-setting-row__icon">
                   <Sparkles size={20} />
                 </div>
                 <div className="wl-setting-row__text">
-                  <strong>护眼模式（减弱动效 / 关闭 CRT 扫描线闪烁）</strong>
+                  <strong>护眼模式（减弱界面动效）</strong>
                   <span>
                     {settings.reduceMotion
-                      ? '已开启 · 关闭终端扫描线闪烁与剧烈过渡，长时间阅读更柔和'
-                      : '默认关闭 · 完整呈现通缉令盖章、终端扫描线与手札翻页动效'}
+                      ? '已开启 · 减弱弹窗与印章过渡动效，长时间阅读更柔和'
+                      : '默认关闭 · 完整呈现通缉令盖章与界面过渡动效'}
                   </span>
                 </div>
                 <div className="wl-setting-row__actions">
@@ -325,7 +185,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
           </section>
 
-          {/* 3. 本地自动存档与当前旅程 */}
+          {/* 2. 本地自动存档与当前旅程 */}
           <section className="wl-settings-section">
             <div className="wl-settings-section__head">
               <HardDrive size={16} />
@@ -413,7 +273,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
           </section>
 
-          {/* 4. 测试版内置 Git 版本控制（Steam 正式版自动隐藏） */}
+          {/* 3. 测试版内置 Git 版本控制（Steam 正式版自动隐藏） */}
           {showGitSection && (
             <section className="wl-settings-section">
               <div className="wl-settings-section__head">
@@ -477,7 +337,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 }}
               >
                 <BookOpen size={15} />
-                <span>打开【废土图鉴】体验当前风格</span>
+                <span>打开【废土图鉴】</span>
               </button>
             )}
           </footer>

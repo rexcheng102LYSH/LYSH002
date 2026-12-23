@@ -15,18 +15,15 @@ import {
   type GlossaryCategory,
 } from '../../codex/glossary';
 import type { CodexIndex, CodexTab } from '../../codex/codexIndex';
-import type { ArtStyle } from '../../services/settings';
 
 interface CodexRulesViewProps {
   codex: CodexIndex;
-  artStyle: ArtStyle;
   query: string;
   onJump: (tab: CodexTab, id: string) => void;
 }
 
 export const CodexRulesView: React.FC<CodexRulesViewProps> = ({
   codex,
-  artStyle,
   query,
   onJump,
 }) => {
@@ -63,7 +60,7 @@ export const CodexRulesView: React.FC<CodexRulesViewProps> = ({
   }, []);
 
   return (
-    <div className={`cdx-rules-wrap cdx-rules-wrap--${artStyle}`}>
+    <div className="cdx-rules-wrap">
       {/* 1. 基础面板与资源经济 */}
       <section className="cdx-rules-card">
         <div className="cdx-rules-card__head">

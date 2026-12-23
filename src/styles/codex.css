@@ -1,8 +1,5 @@
 /* ==========================================================================
-   《废土图鉴》百科全书系统 · 三套独立美术皮肤样式表
-     - 方案 A (.cdx-shell--dossier)  荒原赏金档案柜
-     - 方案 B (.cdx-shell--terminal) 避难所废土终端
-     - 方案 C (.cdx-shell--journal)  枪手旅途手札
+   《废土图鉴》百科全书系统 · 荒原赏金档案柜皮肤样式表
    ========================================================================== */
 
 .cdx-backdrop {
@@ -100,33 +97,6 @@
   line-height: 1;
   padding: 0 3px;
   opacity: 0.7;
-}
-
-.cdx-style-pill-group {
-  display: inline-flex;
-  border-radius: 7px;
-  overflow: hidden;
-  padding: 2px;
-  gap: 2px;
-}
-
-.cdx-style-pill {
-  border: none;
-  background: transparent;
-  padding: 5px 9px;
-  border-radius: 5px;
-  font-size: 11.5px;
-  font-weight: 700;
-  opacity: 0.75;
-  transition: all 0.14s ease;
-}
-
-.cdx-style-pill:hover {
-  opacity: 1;
-}
-
-.cdx-style-pill.is-active {
-  opacity: 1;
 }
 
 .cdx-head-btn {
@@ -672,11 +642,6 @@
   align-content: start;
 }
 
-.cdx-enemy-grid--terminal {
-  grid-template-columns: 1fr;
-  gap: 4px;
-}
-
 .cdx-enemy-tile {
   position: relative;
   border-radius: 9px;
@@ -736,31 +701,7 @@
   color: #a3261c;
 }
 
-.cdx-term-row {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  text-align: left;
-  font-size: 13px;
-}
-
-.cdx-term-cursor {
-  width: 14px;
-  flex-shrink: 0;
-}
-
-.cdx-term-name {
-  font-weight: 700;
-  flex: 1;
-}
-
-.cdx-term-meta {
-  font-size: 11.5px;
-  opacity: 0.78;
-}
-
-/* 敌人徽章（矢量线稿 + 雷达 + 素描） */
+/* 敌人徽章（矢量线稿） */
 .cdx-emblem {
   position: relative;
   display: grid;
@@ -803,53 +744,17 @@
   font-size: 11px;
 }
 
-.cdx-emblem--dossier {
+.cdx-emblem {
   background: radial-gradient(circle at 50% 45%, #cbb07d 0%, #99794c 100%);
   border: 2px solid #59381d;
   color: #2f1b0d;
 }
 
-.cdx-emblem--dossier .cdx-emblem__svg {
+.cdx-emblem .cdx-emblem__svg {
   stroke: #2f1b0d;
 }
 
-.cdx-emblem--terminal {
-  background: #080603;
-  border: 1px solid rgba(255, 179, 71, 0.55);
-  color: #ffb347;
-}
-
-.cdx-emblem--terminal .cdx-emblem__svg {
-  stroke: #ffb347;
-  filter: drop-shadow(0 0 4px rgba(255, 179, 71, 0.72));
-}
-
-.cdx-radar-sweep {
-  transform-origin: 54px 50px;
-  animation: cdxRadarSweep 3.4s linear infinite;
-}
-
-@keyframes cdxRadarSweep {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.cdx-emblem--journal {
-  background: repeating-linear-gradient(
-    45deg,
-    rgba(243, 232, 204, 0.7) 0 6px,
-    rgba(110, 80, 48, 0.08) 6px 7px
-  );
-  border: 2px dashed #6d4f33;
-  color: #3a2718;
-}
-
-.cdx-emblem--journal .cdx-emblem__svg {
-  stroke: #3a2718;
-}
-
-/* 敌人详情头：三大美术形态 */
+/* 敌人详情头：复古西部 WANTED 通缉令 */
 .cdx-enemy-hero {
   display: grid;
   grid-template-columns: 222px 1fr;
@@ -957,47 +862,6 @@
     opacity: 0.9;
     transform: scale(1) rotate(-15deg);
   }
-}
-
-.cdx-term-scanner {
-  border: 1px solid rgba(255, 179, 71, 0.55);
-  padding: 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  background: rgba(255, 179, 71, 0.04);
-}
-
-.cdx-term-scan-meta {
-  width: 100%;
-  font-size: 11px;
-  line-height: 1.55;
-  font-family: Consolas, monospace;
-}
-
-.cdx-journal-sketch-card {
-  position: relative;
-  padding: 14px 12px 10px;
-  background: #f8eed4;
-  border: 1px solid rgba(110, 80, 48, 0.35);
-  box-shadow: 0 8px 18px rgba(40, 26, 14, 0.16);
-  transform: rotate(-1.2deg);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-}
-
-.cdx-journal-caption {
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  font-size: 12px;
-}
-
-.cdx-journal-caption strong {
-  font-size: 15px;
 }
 
 .cdx-kpi-grid {
@@ -1604,7 +1468,7 @@
   font-weight: 700;
 }
 
-/* 装饰小件（图钉 / 胶带 / 铜孔） */
+/* 装饰小件（图钉 / 铜孔） */
 .cdx-pin {
   position: absolute;
   top: -5px;
@@ -1625,30 +1489,6 @@
   margin-left: -7px;
 }
 
-.cdx-tape-sm {
-  position: absolute;
-  top: -6px;
-  left: 50%;
-  transform: translateX(-50%) rotate(-4deg);
-  width: 44px;
-  height: 13px;
-  background: rgba(226, 208, 162, 0.8);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
-  z-index: 6;
-}
-
-.cdx-tape-lg {
-  position: absolute;
-  top: -8px;
-  left: 50%;
-  transform: translateX(-50%) rotate(-3deg);
-  width: 72px;
-  height: 18px;
-  background: rgba(226, 208, 162, 0.82);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
-  z-index: 6;
-}
-
 .cdx-grommet {
   position: absolute;
   top: 6px;
@@ -1662,55 +1502,45 @@
 }
 
 /* ==========================================================================
-   方案 A 精雕皮肤：荒原赏金档案柜 (.cdx-shell--dossier)
+   荒原赏金档案柜皮肤细节 (.cdx-shell)
    ========================================================================== */
-.cdx-shell--dossier {
+.cdx-shell {
   background: radial-gradient(ellipse at 30% 0%, #4b2f1c 0%, #24160c 72%);
   border: 2px solid #c69650;
   color: #f4e2c2;
   font-family: 'Georgia', 'Songti SC', 'SimSun', 'Microsoft YaHei', serif;
 }
 
-.cdx-shell--dossier .cdx-header {
+.cdx-shell .cdx-header {
   border-bottom: 1px solid rgba(198, 150, 80, 0.28);
 }
 
-.cdx-shell--dossier .cdx-brand-icon {
+.cdx-shell .cdx-brand-icon {
   color: #f3c16c;
 }
 
-.cdx-shell--dossier .cdx-search {
+.cdx-shell .cdx-search {
   background: #e9d6ac;
   color: #2f1d0f;
   border: 1px solid #8a6337;
 }
 
-.cdx-shell--dossier .cdx-style-pill-group {
-  background: rgba(0, 0, 0, 0.34);
-  border: 1px solid rgba(198, 150, 80, 0.42);
-}
-
-.cdx-shell--dossier .cdx-style-pill.is-active {
-  background: #e9d6ac;
-  color: #2f1d0f;
-}
-
-.cdx-shell--dossier .cdx-head-btn {
+.cdx-shell .cdx-head-btn {
   background: rgba(0, 0, 0, 0.32);
   border: 1px solid rgba(198, 150, 80, 0.45);
   color: #f4e2c2;
 }
 
-.cdx-shell--dossier .cdx-head-btn:hover {
+.cdx-shell .cdx-head-btn:hover {
   background: rgba(198, 150, 80, 0.25);
 }
 
 /* 牛皮纸档案耳签 */
-.cdx-tabs--dossier {
+.cdx-tabs {
   padding-top: 8px;
 }
 
-.cdx-tabs--dossier .cdx-tab {
+.cdx-tabs .cdx-tab {
   background: #bfa16c;
   color: #3a2413;
   border-radius: 9px 9px 0 0;
@@ -1718,23 +1548,23 @@
   letter-spacing: 0.8px;
 }
 
-.cdx-tabs--dossier .cdx-tab:hover {
+.cdx-tabs .cdx-tab:hover {
   background: #d7bc88;
 }
 
-.cdx-tabs--dossier .cdx-tab.is-active {
+.cdx-tabs .cdx-tab.is-active {
   background: #ebd8b0;
   color: #2a180b;
   box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.25);
   transform: translateY(1px);
 }
 
-.cdx-tabs--dossier .cdx-tab__count {
+.cdx-tabs .cdx-tab__count {
   background: rgba(58, 36, 19, 0.16);
 }
 
 /* 档案纸正页 */
-.cdx-stage--dossier {
+.cdx-stage {
   margin: 0 14px;
   border-radius: 0 10px 10px 10px;
   background-color: #ebd8b0;
@@ -1751,655 +1581,124 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-.cdx-shell--dossier .cdx-pane--list {
+.cdx-shell .cdx-pane--list {
   background: rgba(110, 74, 36, 0.08);
   border-right: 1.5px solid rgba(91, 58, 30, 0.26);
 }
 
-.cdx-shell--dossier .cdx-chip {
+.cdx-shell .cdx-chip {
   background: rgba(91, 58, 30, 0.1);
   border-color: rgba(91, 58, 30, 0.26);
   color: #3a2413;
 }
 
-.cdx-shell--dossier .cdx-chip.is-active {
+.cdx-shell .cdx-chip.is-active {
   background: #3a2413;
   color: #f4e2c2;
 }
 
-.cdx-shell--dossier .cdx-upgrade-toggle,
-.cdx-shell--dossier .cdx-sort-select,
-.cdx-shell--dossier .cdx-inline-toggle {
+.cdx-shell .cdx-upgrade-toggle,
+.cdx-shell .cdx-sort-select,
+.cdx-shell .cdx-inline-toggle {
   background: #f5e8ca;
   border: 1px solid #967247;
   color: #3a2413;
 }
 
 /* 钉在软木板上的卡牌保持深色卡框对比 */
-.cdx-shell--dossier .cdx-mini-card,
-.cdx-shell--dossier .cdx-showcase-card {
+.cdx-shell .cdx-mini-card,
+.cdx-shell .cdx-showcase-card {
   background: linear-gradient(180deg, #2b1d14 0%, #170f0a 100%);
   border: 2px solid #b58441;
   color: #f2e4cc;
   box-shadow: 0 8px 18px rgba(45, 26, 12, 0.36);
 }
 
-.cdx-shell--dossier .cdx-mini-card.is-selected {
+.cdx-shell .cdx-mini-card.is-selected {
   border-color: #c8231a;
   box-shadow: 0 0 0 3px rgba(163, 38, 28, 0.38), 0 12px 24px rgba(45, 26, 12, 0.45);
 }
 
-.cdx-shell--dossier .cdx-mini-card__cost,
-.cdx-shell--dossier .cdx-showcase-card__cost {
+.cdx-shell .cdx-mini-card__cost,
+.cdx-shell .cdx-showcase-card__cost {
   background: radial-gradient(circle at 35% 30%, #fde047, #b45309);
   border: 2px solid #fef3c7;
   color: #1c1008;
 }
 
-.cdx-shell--dossier .cdx-enemy-tile,
-.cdx-shell--dossier .cdx-relic-tile,
-.cdx-shell--dossier .cdx-event-tile {
+.cdx-shell .cdx-enemy-tile,
+.cdx-shell .cdx-relic-tile,
+.cdx-shell .cdx-event-tile {
   background: #f4e6c7;
   border: 1.5px solid #9b7749;
   color: #2f1c0e;
   box-shadow: 0 4px 10px rgba(58, 36, 19, 0.14);
 }
 
-.cdx-shell--dossier .cdx-relic-tile {
+.cdx-shell .cdx-relic-tile {
   padding-top: 20px;
   clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 14px, 100% 100%, 0 100%, 0 14px);
 }
 
-.cdx-shell--dossier .cdx-enemy-tile.is-selected,
-.cdx-shell--dossier .cdx-relic-tile.is-selected,
-.cdx-shell--dossier .cdx-event-tile.is-selected {
+.cdx-shell .cdx-enemy-tile.is-selected,
+.cdx-shell .cdx-relic-tile.is-selected,
+.cdx-shell .cdx-event-tile.is-selected {
   background: #fff6df;
   border-color: #a3261c;
   box-shadow: 0 0 0 2px rgba(163, 38, 28, 0.25);
 }
 
-.cdx-shell--dossier .cdx-meta-pills span,
-.cdx-shell--dossier .cdx-kpi,
-.cdx-shell--dossier .cdx-source-pill,
-.cdx-shell--dossier .cdx-ref-chip,
-.cdx-shell--dossier .cdx-pattern-item,
-.cdx-shell--dossier .cdx-encounter-row,
-.cdx-shell--dossier .cdx-glossary-mini,
-.cdx-shell--dossier .cdx-choice-card,
-.cdx-shell--dossier .cdx-rules-card,
-.cdx-shell--dossier .cdx-const-item,
-.cdx-shell--dossier .cdx-rule-step,
-.cdx-shell--dossier .cdx-glossary-card,
-.cdx-shell--dossier .cdx-relic-showcase {
+.cdx-shell .cdx-meta-pills span,
+.cdx-shell .cdx-kpi,
+.cdx-shell .cdx-source-pill,
+.cdx-shell .cdx-ref-chip,
+.cdx-shell .cdx-pattern-item,
+.cdx-shell .cdx-encounter-row,
+.cdx-shell .cdx-glossary-mini,
+.cdx-shell .cdx-choice-card,
+.cdx-shell .cdx-rules-card,
+.cdx-shell .cdx-const-item,
+.cdx-shell .cdx-rule-step,
+.cdx-shell .cdx-glossary-card,
+.cdx-shell .cdx-relic-showcase {
   background: rgba(255, 249, 232, 0.72);
   border: 1px solid rgba(112, 76, 38, 0.28);
   color: #2f1c0e;
 }
 
-.cdx-shell--dossier .cdx-effect-box,
-.cdx-shell--dossier .cdx-event-narrative,
-.cdx-shell--dossier .cdx-marginalia,
-.cdx-shell--dossier .cdx-choice-outcome {
+.cdx-shell .cdx-effect-box,
+.cdx-shell .cdx-event-narrative,
+.cdx-shell .cdx-marginalia,
+.cdx-shell .cdx-choice-outcome {
   background: #f8eed4;
   border-color: #a3261c;
 }
 
-.cdx-shell--dossier .cdx-pattern-item.is-danger {
+.cdx-shell .cdx-pattern-item.is-danger {
   background: rgba(185, 28, 28, 0.1);
   border-color: rgba(185, 28, 28, 0.35);
 }
 
-.cdx-shell--dossier .cdx-ref-chip:hover,
-.cdx-shell--dossier .cdx-source-pill.is-link:hover,
-.cdx-shell--dossier .cdx-mini-jump:hover {
+.cdx-shell .cdx-ref-chip:hover,
+.cdx-shell .cdx-source-pill.is-link:hover,
+.cdx-shell .cdx-mini-jump:hover {
   background: #3a2413;
   color: #f4e2c2;
 }
 
-.cdx-shell--dossier .cdx-choice-num,
-.cdx-shell--dossier .cdx-rule-step__num,
-.cdx-shell--dossier .cdx-mini-jump {
+.cdx-shell .cdx-choice-num,
+.cdx-shell .cdx-rule-step__num,
+.cdx-shell .cdx-mini-jump {
   background: #3a2413;
   color: #f4e2c2;
 }
 
-.cdx-shell--dossier .cdx-rt-link {
+.cdx-shell .cdx-rt-link {
   color: #9e241b;
 }
 
-.cdx-shell--dossier .cdx-footer {
+.cdx-shell .cdx-footer {
   color: #d6ba8b;
-}
-
-/* ==========================================================================
-   方案 B 精雕皮肤：避难所废土终端 (.cdx-shell--terminal)
-   ========================================================================== */
-.cdx-shell--terminal {
-  background: #0a0804;
-  border: 3px solid #3c3425;
-  outline: 1.5px solid rgba(255, 179, 71, 0.65);
-  outline-offset: -7px;
-  border-radius: 6px;
-  color: #ffb852;
-  font-family: 'Consolas', 'Courier New', 'Microsoft YaHei', monospace;
-  text-shadow: 0 0 6px rgba(255, 170, 60, 0.38);
-}
-
-.cdx-shell--terminal::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 20;
-  background: repeating-linear-gradient(
-    0deg,
-    rgba(0, 0, 0, 0.24) 0 1px,
-    transparent 1px 3px
-  );
-}
-
-.cdx-shell--terminal::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 21;
-  background: radial-gradient(ellipse at center, transparent 58%, rgba(0, 0, 0, 0.52) 100%);
-}
-
-.cdx-shell--terminal.cdx-reduce-motion::before,
-.cdx-shell--terminal.cdx-reduce-motion::after {
-  display: none;
-}
-
-.cdx-term-bezel-top {
-  padding: 6px 20px;
-  background: #141008;
-  border-bottom: 1px solid rgba(255, 179, 71, 0.35);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 11px;
-  color: #c98d3c;
-}
-
-.cdx-term-bezel-id,
-.cdx-term-signal {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.cdx-term-led {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #ffb347;
-  box-shadow: 0 0 10px #ffb347;
-  animation: cdxLedPulse 2s ease-in-out infinite;
-}
-
-@keyframes cdxLedPulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.45; }
-}
-
-.cdx-shell--terminal .cdx-header {
-  border-bottom: 1px solid rgba(255, 179, 71, 0.35);
-}
-
-.cdx-shell--terminal .cdx-search {
-  border: 1px solid rgba(255, 179, 71, 0.65);
-  background: rgba(255, 179, 71, 0.06);
-  border-radius: 2px;
-}
-
-.cdx-term-prompt {
-  font-weight: 900;
-}
-
-.cdx-shell--terminal .cdx-style-pill-group {
-  border: 1px solid rgba(255, 179, 71, 0.55);
-  border-radius: 2px;
-}
-
-.cdx-shell--terminal .cdx-style-pill {
-  border-radius: 1px;
-}
-
-.cdx-shell--terminal .cdx-style-pill.is-active {
-  background: #ffb347;
-  color: #0b0804;
-  text-shadow: none;
-}
-
-.cdx-shell--terminal .cdx-head-btn {
-  border: 1px solid rgba(255, 179, 71, 0.55);
-  background: transparent;
-  border-radius: 2px;
-  color: #ffb852;
-}
-
-.cdx-shell--terminal .cdx-head-btn:hover {
-  background: #ffb347;
-  color: #0b0804;
-}
-
-.cdx-tabs--terminal {
-  padding-top: 8px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid rgba(255, 179, 71, 0.4);
-}
-
-.cdx-tabs--terminal .cdx-tab {
-  background: transparent;
-  border: 1px solid rgba(255, 179, 71, 0.4);
-  color: #ffb852;
-  border-radius: 2px;
-  padding: 6px 13px;
-}
-
-.cdx-tabs--terminal .cdx-tab.is-active {
-  background: #ffb347;
-  color: #0b0804;
-  text-shadow: none;
-}
-
-.cdx-tabs--terminal .cdx-tab__count {
-  background: rgba(0, 0, 0, 0.25);
-}
-
-.cdx-stage--terminal {
-  animation: cdxTermSweep 0.16s ease-out;
-}
-
-@keyframes cdxTermSweep {
-  from { opacity: 0.4; filter: brightness(1.35); }
-  to { opacity: 1; filter: brightness(1); }
-}
-
-.cdx-shell--terminal .cdx-pane--list {
-  border-right: 1px solid rgba(255, 179, 71, 0.35);
-}
-
-.cdx-shell--terminal .cdx-chip,
-.cdx-shell--terminal .cdx-upgrade-toggle,
-.cdx-shell--terminal .cdx-sort-select,
-.cdx-shell--terminal .cdx-inline-toggle {
-  border: 1px solid rgba(255, 179, 71, 0.45);
-  background: rgba(255, 179, 71, 0.05);
-  color: #ffb852;
-  border-radius: 2px;
-}
-
-.cdx-shell--terminal .cdx-sort-select option {
-  background: #140f06;
-  color: #ffb852;
-}
-
-.cdx-shell--terminal .cdx-chip.is-active {
-  background: #ffb347;
-  color: #0b0804;
-  text-shadow: none;
-}
-
-.cdx-shell--terminal .cdx-mini-card,
-.cdx-shell--terminal .cdx-showcase-card,
-.cdx-shell--terminal .cdx-enemy-tile,
-.cdx-shell--terminal .cdx-relic-tile,
-.cdx-shell--terminal .cdx-event-tile {
-  background: rgba(255, 179, 71, 0.04);
-  border: 1px solid rgba(255, 179, 71, 0.45);
-  border-radius: 2px;
-  color: #ffb852;
-}
-
-.cdx-shell--terminal .cdx-mini-card.is-selected,
-.cdx-shell--terminal .cdx-enemy-tile.is-selected,
-.cdx-shell--terminal .cdx-relic-tile.is-selected,
-.cdx-shell--terminal .cdx-event-tile.is-selected {
-  background: #ffb347;
-  color: #0b0804;
-  text-shadow: none;
-}
-
-.cdx-shell--terminal .cdx-mini-card.is-selected .cdx-mini-card__type {
-  background: #0b0804;
-  color: #ffb347;
-}
-
-.cdx-shell--terminal .cdx-mini-card__art img,
-.cdx-shell--terminal .cdx-showcase-card__art img {
-  filter: sepia(1) hue-rotate(-14deg) saturate(2.1) contrast(1.1);
-}
-
-.cdx-shell--terminal .cdx-mini-card__cost,
-.cdx-shell--terminal .cdx-showcase-card__cost {
-  background: #ffb347;
-  color: #0b0804;
-  border: 1px solid #ffe0a3;
-  border-radius: 2px;
-  text-shadow: none;
-}
-
-.cdx-shell--terminal .cdx-meta-pills span,
-.cdx-shell--terminal .cdx-kpi,
-.cdx-shell--terminal .cdx-effect-box,
-.cdx-shell--terminal .cdx-source-pill,
-.cdx-shell--terminal .cdx-ref-chip,
-.cdx-shell--terminal .cdx-pattern-item,
-.cdx-shell--terminal .cdx-encounter-row,
-.cdx-shell--terminal .cdx-glossary-mini,
-.cdx-shell--terminal .cdx-choice-card,
-.cdx-shell--terminal .cdx-rules-card,
-.cdx-shell--terminal .cdx-const-item,
-.cdx-shell--terminal .cdx-rule-step,
-.cdx-shell--terminal .cdx-glossary-card,
-.cdx-shell--terminal .cdx-relic-showcase,
-.cdx-shell--terminal .cdx-event-narrative,
-.cdx-shell--terminal .cdx-marginalia,
-.cdx-shell--terminal .cdx-choice-outcome {
-  background: rgba(255, 179, 71, 0.05);
-  border: 1px solid rgba(255, 179, 71, 0.35);
-  border-radius: 2px;
-}
-
-.cdx-shell--terminal .cdx-marginalia__label,
-.cdx-shell--terminal .cdx-danger-text {
-  color: #ff6b4a;
-}
-
-.cdx-shell--terminal .cdx-rt-upgraded,
-.cdx-shell--terminal .cdx-is-up {
-  color: #4ade80 !important;
-}
-
-.cdx-shell--terminal .cdx-delta-chip.is-gain {
-  color: #4ade80;
-}
-
-.cdx-shell--terminal .cdx-delta-chip.is-loss {
-  color: #ff6b4a;
-}
-
-.cdx-shell--terminal .cdx-choice-num,
-.cdx-shell--terminal .cdx-rule-step__num,
-.cdx-shell--terminal .cdx-mini-jump {
-  background: #ffb347;
-  color: #0b0804;
-  text-shadow: none;
-  border-radius: 2px;
-}
-
-.cdx-shell--terminal .cdx-ref-chip:hover,
-.cdx-shell--terminal .cdx-source-pill.is-link:hover {
-  background: #ffb347;
-  color: #0b0804;
-  text-shadow: none;
-}
-
-.cdx-shell--terminal .cdx-rt-link {
-  color: #ffe29e;
-}
-
-.cdx-shell--terminal .cdx-footer {
-  border-top: 1px solid rgba(255, 179, 71, 0.35);
-  color: #c98d3c;
-}
-
-/* ==========================================================================
-   方案 C 精雕皮肤：枪手旅途手札 (.cdx-shell--journal)
-   ========================================================================== */
-.cdx-shell--journal {
-  background: linear-gradient(135deg, #422817 0%, #2a180d 100%);
-  border: 3px solid #6b4325;
-  outline: 1.5px dashed rgba(228, 198, 146, 0.38);
-  outline-offset: -7px;
-  color: #f3e4c7;
-  font-family: 'KaiTi', 'STKaiti', '楷体', 'Songti SC', Georgia, serif;
-}
-
-.cdx-shell--journal .cdx-brand-icon {
-  color: #e5be7e;
-}
-
-.cdx-shell--journal .cdx-search {
-  background: #f4e7ca;
-  color: #312114;
-  border: 1px solid #967247;
-}
-
-.cdx-shell--journal .cdx-style-pill-group {
-  background: rgba(0, 0, 0, 0.32);
-  border: 1px solid rgba(215, 182, 128, 0.4);
-}
-
-.cdx-shell--journal .cdx-style-pill.is-active {
-  background: #f4e7ca;
-  color: #312114;
-}
-
-.cdx-shell--journal .cdx-head-btn {
-  background: rgba(0, 0, 0, 0.28);
-  border: 1px solid rgba(215, 182, 128, 0.42);
-  color: #f3e4c7;
-}
-
-/* 彩色布面书签带 */
-.cdx-tabs--journal {
-  padding-top: 4px;
-  gap: 8px;
-}
-
-.cdx-tabs--journal .cdx-tab {
-  background: var(--ribbon-color, #7a2e1f);
-  color: #fdf2dc;
-  border-radius: 7px 7px 0 0;
-  padding: 8px 16px;
-  opacity: 0.78;
-  box-shadow: inset 0 -3px 6px rgba(0, 0, 0, 0.28);
-}
-
-.cdx-tabs--journal .cdx-tab:hover {
-  opacity: 0.94;
-}
-
-.cdx-tabs--journal .cdx-tab.is-active {
-  opacity: 1;
-  transform: translateY(1px);
-  padding-top: 10px;
-  box-shadow: 0 -3px 12px rgba(0, 0, 0, 0.3);
-}
-
-.cdx-tabs--journal .cdx-tab__count {
-  background: rgba(0, 0, 0, 0.24);
-}
-
-/* 双页摊开手札书页 */
-.cdx-stage--journal {
-  margin: 0 14px;
-  border-radius: 8px;
-  background-color: #f3e6c8;
-  background-image: repeating-linear-gradient(
-    180deg,
-    transparent 0 27px,
-    rgba(128, 95, 58, 0.14) 27px 28px
-  );
-  color: #2f2014;
-  box-shadow:
-    inset 0 0 0 2px #ccb68c,
-    inset 0 0 36px rgba(105, 72, 34, 0.18),
-    0 10px 28px rgba(0, 0, 0, 0.45);
-  animation: cdxPageFlip 0.26s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@keyframes cdxPageFlip {
-  from {
-    opacity: 0.55;
-    transform: perspective(1200px) rotateY(-4deg);
-  }
-  to {
-    opacity: 1;
-    transform: perspective(1200px) rotateY(0deg);
-  }
-}
-
-.cdx-journal-spine {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 51.8%;
-  width: 34px;
-  margin-left: -17px;
-  pointer-events: none;
-  z-index: 4;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(74, 48, 24, 0.14) 44%,
-    rgba(46, 28, 12, 0.24) 50%,
-    rgba(74, 48, 24, 0.14) 56%,
-    transparent 100%
-  );
-}
-
-.cdx-journal-paw {
-  position: absolute;
-  left: 18px;
-  bottom: 14px;
-  color: rgba(112, 74, 38, 0.2);
-  transform: rotate(16deg);
-  pointer-events: none;
-  z-index: 1;
-}
-
-.cdx-journal-curl {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 34px;
-  height: 34px;
-  pointer-events: none;
-  z-index: 5;
-  background: linear-gradient(315deg, #2a180d 0 48%, #d7c39a 50% 100%);
-  box-shadow: -3px -3px 7px rgba(0, 0, 0, 0.22);
-}
-
-.cdx-shell--journal .cdx-pane--list {
-  padding-right: 24px;
-}
-
-.cdx-shell--journal .cdx-pane--detail .cdx-detail-scroll {
-  padding-left: 26px;
-}
-
-.cdx-shell--journal .cdx-chip {
-  background: rgba(110, 78, 42, 0.1);
-  border-color: rgba(110, 78, 42, 0.28);
-  color: #3a2617;
-}
-
-.cdx-shell--journal .cdx-chip.is-active {
-  background: #8d3020;
-  color: #fdf3de;
-}
-
-.cdx-shell--journal .cdx-upgrade-toggle,
-.cdx-shell--journal .cdx-sort-select,
-.cdx-shell--journal .cdx-inline-toggle {
-  background: #faf2dc;
-  border: 1px solid #a8875b;
-  color: #3a2617;
-}
-
-.cdx-shell--journal .cdx-mini-card,
-.cdx-shell--journal .cdx-showcase-card {
-  background: #fbf3de;
-  border: 1.5px dashed #7c5c3b;
-  color: #2f2014;
-  box-shadow: 0 4px 12px rgba(68, 44, 20, 0.16);
-}
-
-.cdx-shell--journal .cdx-mini-card.is-selected {
-  border-style: solid;
-  border-color: #8d3020;
-  background: #fff9ea;
-}
-
-.cdx-shell--journal .cdx-mini-card__cost,
-.cdx-shell--journal .cdx-showcase-card__cost {
-  background: #8d3020;
-  border: 2px solid #f7e9cb;
-  color: #fff6e5;
-}
-
-.cdx-shell--journal .cdx-enemy-tile,
-.cdx-shell--journal .cdx-relic-tile,
-.cdx-shell--journal .cdx-event-tile {
-  background: rgba(255, 250, 236, 0.85);
-  border: 1.5px dashed #8a6944;
-  color: #2f2014;
-}
-
-.cdx-shell--journal .cdx-enemy-tile.is-selected,
-.cdx-shell--journal .cdx-relic-tile.is-selected,
-.cdx-shell--journal .cdx-event-tile.is-selected {
-  border-style: solid;
-  border-color: #8d3020;
-  background: #fffaf0;
-}
-
-.cdx-shell--journal .cdx-meta-pills span,
-.cdx-shell--journal .cdx-kpi,
-.cdx-shell--journal .cdx-source-pill,
-.cdx-shell--journal .cdx-ref-chip,
-.cdx-shell--journal .cdx-pattern-item,
-.cdx-shell--journal .cdx-encounter-row,
-.cdx-shell--journal .cdx-glossary-mini,
-.cdx-shell--journal .cdx-choice-card,
-.cdx-shell--journal .cdx-rules-card,
-.cdx-shell--journal .cdx-const-item,
-.cdx-shell--journal .cdx-rule-step,
-.cdx-shell--journal .cdx-glossary-card,
-.cdx-shell--journal .cdx-relic-showcase {
-  background: rgba(255, 251, 240, 0.78);
-  border: 1px dashed rgba(122, 86, 48, 0.38);
-  color: #2f2014;
-}
-
-.cdx-shell--journal .cdx-effect-box,
-.cdx-shell--journal .cdx-event-narrative,
-.cdx-shell--journal .cdx-marginalia,
-.cdx-shell--journal .cdx-choice-outcome {
-  background: rgba(255, 249, 234, 0.9);
-  border-color: #8d3020;
-}
-
-.cdx-shell--journal .cdx-pattern-item.is-danger strong {
-  color: #9e241b;
-  text-decoration: underline wavy rgba(158, 36, 27, 0.55);
-}
-
-.cdx-shell--journal .cdx-choice-num,
-.cdx-shell--journal .cdx-rule-step__num,
-.cdx-shell--journal .cdx-mini-jump {
-  background: #8d3020;
-  color: #fff6e5;
-}
-
-.cdx-shell--journal .cdx-ref-chip:hover,
-.cdx-shell--journal .cdx-source-pill.is-link:hover,
-.cdx-shell--journal .cdx-mini-jump:hover {
-  background: #8d3020;
-  color: #fff6e5;
-}
-
-.cdx-shell--journal .cdx-rt-link {
-  color: #8d3020;
-}
-
-.cdx-shell--journal .cdx-footer {
-  color: #d6bc93;
 }
 
 /* 响应式适配 */
@@ -2407,9 +1706,6 @@
   .cdx-split {
     grid-template-columns: 1fr;
     overflow-y: auto;
-  }
-  .cdx-journal-spine {
-    display: none;
   }
   .cdx-enemy-hero,
   .cdx-detail-hero {

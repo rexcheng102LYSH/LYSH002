@@ -47,7 +47,7 @@ import { audioEngine } from './services/audioEngine';
 import { codexProgressStore } from './services/codexProgress';
 import { gitClient, type GitStatusResponse } from './services/gitClient';
 import { saveClient, type SaveStorageInfo } from './services/saveClient';
-import { ART_STYLE_OPTIONS, useSettings } from './services/settings';
+import { useSettings } from './services/settings';
 import { TopBar } from './components/TopBar';
 import { TitleScreen, type TitleSaveNotice } from './components/TitleScreen';
 import { MapView } from './components/MapView';
@@ -330,14 +330,11 @@ export const App: React.FC = () => {
     lastCombatRef.current = run.combat;
   }, [run]);
 
-  const openCodexAt = useCallback(
-    (target?: CodexTarget) => {
-      setCodexTarget(target ?? null);
-      setCodexOpen(true);
-      audioEngine.playStyleCue(settings.artStyle);
-    },
-    [settings.artStyle],
-  );
+  const openCodexAt = useCallback((target?: CodexTarget) => {
+    setCodexTarget(target ?? null);
+    setCodexOpen(true);
+    audioEngine.playStamp();
+  }, []);
 
   const openSettings = useCallback(() => {
     setSettingsOpen(true);
@@ -364,14 +361,14 @@ export const App: React.FC = () => {
         e.preventDefault();
         setCodexOpen((prev) => {
           const next = !prev;
-          if (next) audioEngine.playStyleCue(settings.artStyle);
+          if (next) audioEngine.playStamp();
           return next;
         });
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [settings.artStyle, overwriteConfirm]);
+  }, [overwriteConfirm]);
 
   const commitStartNewRun = useCallback(
     (seed?: number) => {
@@ -464,8 +461,6 @@ export const App: React.FC = () => {
     });
   }, []);
 
-  const activeStyleMeta =
-    ART_STYLE_OPTIONS.find((o) => o.id === settings.artStyle) ?? ART_STYLE_OPTIONS[0];
   const inActiveRun = Boolean(run && run.screen !== 'victory' && run.screen !== 'defeat');
   const currentRunLabel =
     run &&
@@ -478,7 +473,6 @@ export const App: React.FC = () => {
   return (
     <div
       className="wl-app-shell"
-      data-art-style={settings.artStyle}
       data-reduce-motion={String(settings.reduceMotion)}
     >
       {!run ? (
@@ -488,10 +482,10 @@ export const App: React.FC = () => {
             type="button"
             className="wl-corner-gear-btn"
             onClick={openSettings}
-            title="系统设置：切换三套美术风格 / 开关游戏声音 / 查看存档路径"
+            title="系统设置：开关游戏声音 / 护眼模式 / 查看存档路径"
           >
             <Settings size={17} className="wl-gear-spin" />
-            <span>设置 · {activeStyleMeta.name.slice(0, 4)}</span>
+            <span>设置</span>
             {!settings.soundEnabled && (
               <span className="wl-gear-mute-badge" title="当前已静音">
                 <VolumeX size={11} />
@@ -659,7 +653,7 @@ export const App: React.FC = () => {
         </>
       )}
 
-      {/* 三套美术风格适配的轻量自动存档微提示浮标（pointer-events: none 零遮挡） */}
+      {/* 轻量自动存档微提示浮标（pointer-events: none 零遮挡） */}
       {autosaveToast && (
         <div
           key={autosaveToast.id}
@@ -683,7 +677,7 @@ export const App: React.FC = () => {
           onClick={() => setOverwriteConfirm(null)}
         >
           <div
-            className={`wl-confirm-modal wl-confirm-modal--${settings.artStyle}`}
+            className="wl-confirm-modal"
             role="dialog"
             aria-modal="true"
             aria-label="覆盖已有存档确认"

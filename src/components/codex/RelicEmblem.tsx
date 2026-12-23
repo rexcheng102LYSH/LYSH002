@@ -1,11 +1,9 @@
 import React from 'react';
 import { getArtUrl } from '../../data/artManifest';
 import type { RelicDefinition } from '../../engine/types';
-import type { ArtStyle } from '../../services/settings';
 
 interface RelicEmblemProps {
   relic: RelicDefinition;
-  artStyle: ArtStyle;
   size?: 'sm' | 'lg';
 }
 
@@ -99,26 +97,19 @@ function renderRelicVector(id: string) {
   }
 }
 
-export const RelicEmblem: React.FC<RelicEmblemProps> = ({
-  relic,
-  artStyle,
-  size = 'lg',
-}) => {
+export const RelicEmblem: React.FC<RelicEmblemProps> = ({ relic, size = 'lg' }) => {
   const customArt = getArtUrl(`relic_${relic.id}`);
 
   if (customArt) {
     return (
-      <div className={`cdx-relic-emblem cdx-relic-emblem--${artStyle} cdx-relic-emblem--${size} is-raster`}>
+      <div className={`cdx-relic-emblem cdx-relic-emblem--${size} is-raster`}>
         <img src={customArt} alt={relic.name} draggable={false} />
       </div>
     );
   }
 
   return (
-    <div
-      className={`cdx-relic-emblem cdx-relic-emblem--${artStyle} cdx-relic-emblem--${size}`}
-      aria-hidden="true"
-    >
+    <div className={`cdx-relic-emblem cdx-relic-emblem--${size}`} aria-hidden="true">
       <svg viewBox="0 0 88 88" className="cdx-relic-emblem__svg">
         {renderRelicVector(relic.id)}
       </svg>

@@ -6,7 +6,6 @@ import {
   type CodexTab,
 } from '../../codex/codexIndex';
 import type { RelicDefinition } from '../../engine/types';
-import type { ArtStyle } from '../../services/settings';
 import type { CodexProgress } from '../../services/codexProgress';
 import { audioEngine } from '../../services/audioEngine';
 import { RelicEmblem } from './RelicEmblem';
@@ -15,7 +14,6 @@ import { RichText } from './RichText';
 interface CodexRelicViewProps {
   codex: CodexIndex;
   progress: CodexProgress;
-  artStyle: ArtStyle;
   query: string;
   selectedId: string | null;
   onSelect: (id: string) => void;
@@ -27,7 +25,6 @@ type RarityFilter = 'all' | RelicDefinition['rarity'];
 export const CodexRelicView: React.FC<CodexRelicViewProps> = ({
   codex,
   progress,
-  artStyle,
   query,
   selectedId,
   onSelect,
@@ -51,7 +48,7 @@ export const CodexRelicView: React.FC<CodexRelicViewProps> = ({
     null;
 
   return (
-    <div className={`cdx-split cdx-split--${artStyle}`}>
+    <div className="cdx-split">
       {/* 左栏：遗物证物陈列 */}
       <div className="cdx-pane cdx-pane--list">
         <div className="cdx-filter-bar">
@@ -74,7 +71,7 @@ export const CodexRelicView: React.FC<CodexRelicViewProps> = ({
           </div>
         </div>
 
-        <div className={`cdx-relic-grid cdx-relic-grid--${artStyle}`}>
+        <div className="cdx-relic-grid">
           {filtered.length === 0 ? (
             <div className="cdx-empty">没有符合筛选条件的遗物。</div>
           ) : (
@@ -92,21 +89,19 @@ export const CodexRelicView: React.FC<CodexRelicViewProps> = ({
                   ].join(' ')}
                   onClick={() => {
                     onSelect(entry.id);
-                    audioEngine.playStyleCue(artStyle);
+                    audioEngine.playStamp();
                   }}
                 >
-                  {artStyle === 'dossier' && <span className="cdx-grommet" aria-hidden="true" />}
+                  <span className="cdx-grommet" aria-hidden="true" />
                   <div className="cdx-relic-tile__head">
                     <span className="cdx-relic-code">
-                      {artStyle === 'terminal'
-                        ? `MOD_${String(idx + 1).padStart(2, '0')}`
-                        : `证物 #${String(idx + 1).padStart(2, '0')}`}
+                      证物 #{String(idx + 1).padStart(2, '0')}
                     </span>
                     <span className="cdx-relic-rarity">
                       {RELIC_RARITY_LABEL[entry.def.rarity]}
                     </span>
                   </div>
-                  <RelicEmblem relic={entry.def} artStyle={artStyle} size="sm" />
+                  <RelicEmblem relic={entry.def} size="sm" />
                   <div className="cdx-relic-tile__name">{entry.def.name}</div>
                   <div className="cdx-relic-tile__trigger">{entry.trigger}</div>
                   {ownedBefore && <span className="cdx-seen-dot" title="已拾取过该遗物" />}
@@ -124,21 +119,16 @@ export const CodexRelicView: React.FC<CodexRelicViewProps> = ({
         ) : (
           <div className="cdx-detail-scroll">
             <div className="cdx-detail-hero cdx-detail-hero--relic">
-              <div className={`cdx-relic-showcase cdx-relic-showcase--${artStyle}`}>
-                {artStyle === 'dossier' && <span className="cdx-grommet" aria-hidden="true" />}
-                {artStyle === 'journal' && <span className="cdx-tape-lg" aria-hidden="true" />}
-                <RelicEmblem relic={active.def} artStyle={artStyle} size="lg" />
+              <div className="cdx-relic-showcase">
+                <span className="cdx-grommet" aria-hidden="true" />
+                <RelicEmblem relic={active.def} size="lg" />
                 <span className="cdx-relic-showcase__tag">
                   {RELIC_RARITY_LABEL[active.def.rarity]}遗物
                 </span>
               </div>
 
               <div className="cdx-detail-meta">
-                <div className="cdx-eyebrow">
-                  {artStyle === 'terminal'
-                    ? `[RELIC_SPECIMEN // #${active.id.toUpperCase()}]`
-                    : `遗物建档 · #${active.id}`}
-                </div>
+                <div className="cdx-eyebrow">遗物建档 · #{active.id}</div>
                 <h3 className="cdx-detail-title">{active.def.name}</h3>
 
                 <div className="cdx-meta-pills">

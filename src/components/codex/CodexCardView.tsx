@@ -22,7 +22,6 @@ import {
 import { getGlossary } from '../../codex/glossary';
 import { getArtUrl } from '../../data/artManifest';
 import type { CardDefinition } from '../../engine/types';
-import type { ArtStyle } from '../../services/settings';
 import type { CodexProgress } from '../../services/codexProgress';
 import { audioEngine } from '../../services/audioEngine';
 import { RichText } from './RichText';
@@ -30,7 +29,6 @@ import { RichText } from './RichText';
 interface CodexCardViewProps {
   codex: CodexIndex;
   progress: CodexProgress;
-  artStyle: ArtStyle;
   query: string;
   selectedId: string | null;
   onSelect: (id: string) => void;
@@ -45,7 +43,6 @@ type SortKey = 'default' | 'cost_asc' | 'cost_desc' | 'damage_desc';
 export const CodexCardView: React.FC<CodexCardViewProps> = ({
   codex,
   progress,
-  artStyle,
   query,
   selectedId,
   onSelect,
@@ -112,7 +109,7 @@ export const CodexCardView: React.FC<CodexCardViewProps> = ({
   }, [activeEntry, showUpgraded]);
 
   return (
-    <div className={`cdx-split cdx-split--${artStyle}`}>
+    <div className="cdx-split">
       {/* 左栏：筛选条 + 卡牌陈列网格 */}
       <div className="cdx-pane cdx-pane--list">
         <div className="cdx-filter-bar">
@@ -172,7 +169,7 @@ export const CodexCardView: React.FC<CodexCardViewProps> = ({
                 checked={showUpgraded}
                 onChange={(e) => {
                   setShowUpgraded(e.target.checked);
-                  audioEngine.playStyleCue(artStyle);
+                  audioEngine.playStamp();
                 }}
               />
               <Sparkles size={13} />
@@ -206,7 +203,7 @@ export const CodexCardView: React.FC<CodexCardViewProps> = ({
               const artUrl = getArtUrl(card.artId);
               const isSelected = activeEntry?.id === entry.id;
               const seen = Boolean(progress.cardsSeen[entry.id]);
-              const tilt = artStyle === 'dossier' ? ((idx % 5) - 2) * 0.65 : 0;
+              const tilt = ((idx % 5) - 2) * 0.65;
 
               return (
                 <button
@@ -225,11 +222,10 @@ export const CodexCardView: React.FC<CodexCardViewProps> = ({
                   }
                   onClick={() => {
                     onSelect(entry.id);
-                    audioEngine.playStyleCue(artStyle);
+                    audioEngine.playStamp();
                   }}
                 >
-                  {artStyle === 'dossier' && <span className="cdx-pin" aria-hidden="true" />}
-                  {artStyle === 'journal' && <span className="cdx-tape-sm" aria-hidden="true" />}
+                  <span className="cdx-pin" aria-hidden="true" />
 
                   <div className="cdx-mini-card__cost">{card.cost}</div>
 
@@ -293,8 +289,7 @@ export const CodexCardView: React.FC<CodexCardViewProps> = ({
                   `cdx-rarity--${shownDef.rarity}`,
                 ].join(' ')}
               >
-                {artStyle === 'dossier' && <span className="cdx-pin" aria-hidden="true" />}
-                {artStyle === 'journal' && <span className="cdx-tape-lg" aria-hidden="true" />}
+                <span className="cdx-pin" aria-hidden="true" />
                 <div className="cdx-showcase-card__cost">{shownDef.cost}</div>
                 {shownDef.bulletCost ? (
                   <div className="cdx-mini-card__badge cdx-mini-card__badge--ammo">
@@ -342,11 +337,7 @@ export const CodexCardView: React.FC<CodexCardViewProps> = ({
 
               {/* 基本档案元数据 */}
               <div className="cdx-detail-meta">
-                <div className="cdx-eyebrow">
-                  {artStyle === 'terminal'
-                    ? `[CARD_RECORD // #${activeEntry.id.toUpperCase()}]`
-                    : `卡牌建档 · #${activeEntry.id}`}
-                </div>
+                <div className="cdx-eyebrow">卡牌建档 · #{activeEntry.id}</div>
                 <h3 className="cdx-detail-title">
                   {shownDef.name}
                   <small>{shownDef.englishName}</small>
@@ -382,7 +373,7 @@ export const CodexCardView: React.FC<CodexCardViewProps> = ({
                     className="cdx-inline-toggle"
                     onClick={() => {
                       setShowUpgraded((v) => !v);
-                      audioEngine.playStyleCue(artStyle);
+                      audioEngine.playStamp();
                     }}
                   >
                     <Sparkles size={13} />

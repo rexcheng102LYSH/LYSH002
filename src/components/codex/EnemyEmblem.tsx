@@ -1,11 +1,9 @@
 import React from 'react';
 import { getArtUrl } from '../../data/artManifest';
 import type { EnemyTemplate } from '../../engine/types';
-import type { ArtStyle } from '../../services/settings';
 
 interface EnemyEmblemProps {
   enemy: EnemyTemplate;
-  artStyle: ArtStyle;
   size?: 'sm' | 'md' | 'lg';
 }
 
@@ -145,16 +143,12 @@ function renderEnemyVector(id: string, tier: EnemyTemplate['tier']) {
   }
 }
 
-export const EnemyEmblem: React.FC<EnemyEmblemProps> = ({
-  enemy,
-  artStyle,
-  size = 'lg',
-}) => {
+export const EnemyEmblem: React.FC<EnemyEmblemProps> = ({ enemy, size = 'lg' }) => {
   const customArt = getArtUrl(`enemy_${enemy.id}`);
 
   if (customArt) {
     return (
-      <div className={`cdx-emblem cdx-emblem--${artStyle} cdx-emblem--${size} is-raster`}>
+      <div className={`cdx-emblem cdx-emblem--${size} is-raster`}>
         <img src={customArt} alt={enemy.name} draggable={false} />
       </div>
     );
@@ -162,36 +156,11 @@ export const EnemyEmblem: React.FC<EnemyEmblemProps> = ({
 
   return (
     <div
-      className={`cdx-emblem cdx-emblem--${artStyle} cdx-emblem--${size}`}
+      className={`cdx-emblem cdx-emblem--${size}`}
       style={{ ['--emblem-accent' as string]: enemy.accentColor }}
       aria-hidden="true"
     >
       <svg viewBox="0 0 108 100" className="cdx-emblem__svg">
-        {artStyle === 'terminal' && (
-          <g className="cdx-radar-bg">
-            <circle cx="54" cy="50" r="45" strokeWidth="0.9" opacity="0.55" />
-            <circle cx="54" cy="50" r="29" strokeWidth="0.7" opacity="0.38" />
-            <circle cx="54" cy="50" r="14" strokeWidth="0.6" opacity="0.28" />
-            <line x1="9" y1="50" x2="99" y2="50" strokeWidth="0.5" opacity="0.25" />
-            <line x1="54" y1="5" x2="54" y2="95" strokeWidth="0.5" opacity="0.25" />
-            <line
-              x1="54"
-              y1="50"
-              x2="54"
-              y2="6"
-              strokeWidth="1.8"
-              className="cdx-radar-sweep"
-            />
-          </g>
-        )}
-        {artStyle === 'journal' && (
-          <g opacity="0.18" strokeWidth="0.8">
-            <line x1="12" y1="88" x2="36" y2="64" />
-            <line x1="18" y1="92" x2="48" y2="62" />
-            <line x1="66" y1="34" x2="94" y2="6" />
-            <line x1="72" y1="40" x2="98" y2="14" />
-          </g>
-        )}
         <g className="cdx-emblem__art">{renderEnemyVector(enemy.id, enemy.tier)}</g>
       </svg>
       <span className="cdx-emblem__emoji-tag" title="原型图标">

@@ -73,8 +73,10 @@
 
 ---
 
-## 四、Nano Banana 美术管线
-- **存放路径**：`public/assets/art/`（通过 `src/data/artManifest.ts` 映射，缺失时自动回退矢量占位，零白图报错）。
+## 四、视觉风格与美术管线（已拍板统一方向）
+- **全局 UI 美术体系**：统一锁定单一 **「荒原赏金档案柜（Frontier Bounty Dossier）」** 视觉风格（胡桃木、做旧牛皮纸通缉令、黄铜铆钉、朱红印章），不并行维护多套切换皮肤。
+- **战斗舞台演进方向**：采用 **2.5D 废土立体微缩剧场 / 战损立牌沙盘**（Three.js 立体厚度立牌 + 铸铁底座 + 瞬时穿透弹孔与爪痕 + 严格对齐《杀戮尖塔》0 阻断极速出牌手感）。
+- **Nano Banana 美术管线**：存放路径 `public/assets/art/`（通过 `src/data/artManifest.ts` 映射，缺失时自动回退矢量占位，零白图报错）。
 - **风格锚点**：末世焦土黄 + 锈铁铜 + 煤烟黑，粗犷西部漫画墨线 + 厚涂油画质感，无文字/无水印/无边框。
 - **当前已生成 6 张**：`hero_gunslinger.jpg`、`companion_alaskan.jpg`、`card_buttstock_strike.jpg`、`card_elbow_block.jpg`、`card_fire_shot.jpg`、`card_hound_bite.jpg`。
 

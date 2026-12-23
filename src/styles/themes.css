@@ -1,9 +1,6 @@
 /* ==========================================================================
-   《wasteland (LYSH001)》三套可切换全局美术主题 & 齿轮设置 / 废土图鉴悬浮入口
-   支持：
-     - data-art-style="dossier"  方案 A · 荒原赏金档案柜
-     - data-art-style="terminal" 方案 B · 避难所废土终端
-     - data-art-style="journal"  方案 C · 枪手旅途手札
+   《wasteland (LYSH001)》荒原赏金档案柜（Frontier Bounty Dossier）全局视觉样式
+   含主菜单四大入口、设置弹窗、废土图鉴悬浮入口与本地自动存档交互组件
    ========================================================================== */
 
 /* === 战斗底栏与滚动页避让右下角【废土图鉴】悬浮按钮（零遮挡） === */
@@ -87,8 +84,8 @@
   gap: 10px;
   padding: 10px 15px;
   border-radius: 12px;
-  border: 1.5px solid #c9974c;
-  background: linear-gradient(180deg, #332215 0%, #1c120b 100%);
+  border: 2px solid #cfa058;
+  background: linear-gradient(180deg, #4b311d 0%, #26170d 100%);
   color: #f8e6c6;
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 224, 172, 0.22);
   transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
@@ -106,7 +103,7 @@
   border-radius: 8px;
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, #c27829, #7c3513);
+  background: linear-gradient(135deg, #a82a1e, #6b1811);
   color: #fff7e6;
   box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.28);
 }
@@ -141,9 +138,9 @@
 }
 
 /* ==========================================================================
-   方案 A：荒原赏金档案柜（Frontier Bounty Dossier）全局视觉升级
+   荒原赏金档案柜（Frontier Bounty Dossier）全局视觉塑造
    ========================================================================== */
-.wl-app-shell[data-art-style='dossier'] {
+.wl-app-shell {
   --font-display: 'Georgia', 'Songti SC', 'SimSun', 'Noto Serif SC', serif;
   background:
     radial-gradient(ellipse at 18% 12%, rgba(217, 132, 46, 0.14), transparent 52%),
@@ -151,343 +148,63 @@
     linear-gradient(180deg, #1d130c 0%, #100a06 100%);
 }
 
-.wl-app-shell[data-art-style='dossier'] .wl-topbar {
+.wl-app-shell .wl-topbar {
   background: linear-gradient(180deg, #2b1c12 0%, #19100a 100%);
   border-bottom: 2px solid #8f6431;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.62), inset 0 -1px 0 rgba(255, 218, 155, 0.15);
 }
 
-.wl-app-shell[data-art-style='dossier'] .wl-title-screen {
+.wl-app-shell .wl-title-screen {
   background:
     radial-gradient(circle at 72% 36%, rgba(217, 119, 6, 0.18), transparent 46%),
     radial-gradient(circle at 18% 76%, rgba(163, 38, 28, 0.14), transparent 48%),
     linear-gradient(135deg, #1c120b 0%, #2b1b11 52%, #130c07 100%);
 }
 
-.wl-app-shell[data-art-style='dossier'] .wl-title-logo {
+.wl-app-shell .wl-title-logo {
   letter-spacing: 2px;
   text-shadow: 0 4px 0 #3a200e, 0 12px 30px rgba(217, 119, 6, 0.32);
 }
 
-.wl-app-shell[data-art-style='dossier'] .wl-poster-frame {
+.wl-app-shell .wl-poster-frame {
   border: 3px double #c69650;
   box-shadow: 0 22px 46px rgba(0, 0, 0, 0.78), 0 0 0 1px #3b2413;
 }
 
-.wl-app-shell[data-art-style='dossier'] .wl-poster-frame--main {
+.wl-app-shell .wl-poster-frame--main {
   transform: rotate(-1.2deg);
 }
 
-.wl-app-shell[data-art-style='dossier'] .wl-poster-frame--dog {
+.wl-app-shell .wl-poster-frame--dog {
   transform: rotate(1.6deg);
 }
 
-.wl-app-shell[data-art-style='dossier'] .wl-btn-start,
-.wl-app-shell[data-art-style='dossier'] .wl-btn-primary {
+.wl-app-shell .wl-btn-start,
+.wl-app-shell .wl-btn-primary {
   background: linear-gradient(180deg, #b83823 0%, #7d1f14 100%);
   border: 1.5px solid #e5a95c;
   box-shadow: 0 6px 20px rgba(154, 38, 24, 0.45), inset 0 1px 0 rgba(255, 224, 180, 0.3);
 }
 
-.wl-app-shell[data-art-style='dossier'] .wl-card {
+.wl-app-shell .wl-card {
   background: linear-gradient(180deg, #322216 0%, #1a110b 100%);
   box-shadow: 0 10px 22px rgba(0, 0, 0, 0.72), inset 0 0 0 1px rgba(242, 214, 166, 0.14);
 }
 
-.wl-app-shell[data-art-style='dossier'] .wl-unit-card,
-.wl-app-shell[data-art-style='dossier'] .wl-enemy-card {
+.wl-app-shell .wl-unit-card,
+.wl-app-shell .wl-enemy-card {
   border-color: #b78644;
   box-shadow: 0 16px 34px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(247, 222, 174, 0.12);
 }
 
-.wl-app-shell[data-art-style='dossier'] .wl-codex-fab {
-  border: 2px solid #cfa058;
-  background: linear-gradient(180deg, #4b311d 0%, #26170d 100%);
-}
-
-.wl-app-shell[data-art-style='dossier'] .wl-codex-fab__icon {
-  background: linear-gradient(135deg, #a82a1e, #6b1811);
-}
-
-/* ==========================================================================
-   方案 B：避难所废土终端（WASTE-OS Vault Terminal）全局视觉升级
-   ========================================================================== */
-.wl-app-shell[data-art-style='terminal'] {
-  --bg-obsidian: #080603;
-  --bg-panel: #0e0b05;
-  --bg-panel-elev: #151008;
-  --border-rust: rgba(255, 179, 71, 0.36);
-  --border-brass: #ffb347;
-  --text-ivory: #ffcf82;
-  --text-dust: #b88136;
-  --accent-amber: #ffb347;
-  --accent-ember: #ff8c2b;
-  --font-display: 'Consolas', 'Courier New', 'Microsoft YaHei', monospace;
-  --font-ui: 'Consolas', 'Microsoft YaHei', monospace;
-  background: #070503;
-  position: relative;
-}
-
-/* 全局轻量 CRT 扫描线氛围层（开启护眼模式自动隐藏） */
-.wl-app-shell[data-art-style='terminal']::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 90;
-  background:
-    repeating-linear-gradient(
-      0deg,
-      rgba(0, 0, 0, 0.2) 0 1px,
-      transparent 1px 3px
-    ),
-    radial-gradient(ellipse at center, transparent 62%, rgba(0, 0, 0, 0.45) 100%);
-}
-
-.wl-app-shell[data-art-style='terminal'][data-reduce-motion='true']::after {
-  display: none;
-}
-
-.wl-app-shell[data-art-style='terminal'] .wl-topbar {
-  background: #0b0804;
-  border-bottom: 1.5px solid rgba(255, 179, 71, 0.65);
-  box-shadow: 0 0 18px rgba(255, 179, 71, 0.14);
-}
-
-.wl-app-shell[data-art-style='terminal'] .wl-brand-chip,
-.wl-app-shell[data-art-style='terminal'] .wl-stat-pill,
-.wl-app-shell[data-art-style='terminal'] .wl-floor-indicator,
-.wl-app-shell[data-art-style='terminal'] .wl-hud-btn,
-.wl-app-shell[data-art-style='terminal'] .wl-btn-start,
-.wl-app-shell[data-art-style='terminal'] .wl-btn-primary,
-.wl-app-shell[data-art-style='terminal'] .wl-btn-secondary,
-.wl-app-shell[data-art-style='terminal'] .wl-btn-git-launch,
-.wl-app-shell[data-art-style='terminal'] .wl-card,
-.wl-app-shell[data-art-style='terminal'] .wl-unit-card,
-.wl-app-shell[data-art-style='terminal'] .wl-enemy-card,
-.wl-app-shell[data-art-style='terminal'] .wl-poster-frame,
-.wl-app-shell[data-art-style='terminal'] .wl-feature-pill,
-.wl-app-shell[data-art-style='terminal'] .wl-end-turn-btn,
-.wl-app-shell[data-art-style='terminal'] .wl-pile-btn,
-.wl-app-shell[data-art-style='terminal'] .wl-modal,
-.wl-app-shell[data-art-style='terminal'] .wl-corner-gear-btn,
-.wl-app-shell[data-art-style='terminal'] .wl-codex-fab {
-  border-radius: 3px;
-}
-
-.wl-app-shell[data-art-style='terminal'] .wl-title-screen {
-  background:
-    radial-gradient(circle at 60% 40%, rgba(255, 179, 71, 0.1), transparent 55%),
-    repeating-linear-gradient(
-      90deg,
-      rgba(255, 179, 71, 0.03) 0 1px,
-      transparent 1px 42px
-    ),
-    #080603;
-}
-
-.wl-app-shell[data-art-style='terminal'] .wl-title-logo {
-  color: #ffc86b;
-  text-shadow: 0 0 18px rgba(255, 179, 71, 0.55);
-}
-
-.wl-app-shell[data-art-style='terminal'] .wl-poster-frame img,
-.wl-app-shell[data-art-style='terminal'] .wl-unit-portrait,
-.wl-app-shell[data-art-style='terminal'] .wl-card__art-img {
-  filter: sepia(1) hue-rotate(-14deg) saturate(2.1) contrast(1.12) brightness(0.92);
-}
-
-.wl-app-shell[data-art-style='terminal'] .wl-combat-stage {
-  background:
-    radial-gradient(ellipse at 50% 90%, rgba(255, 179, 71, 0.14), transparent 55%),
-    repeating-linear-gradient(
-      90deg,
-      rgba(255, 179, 71, 0.03) 0 1px,
-      transparent 1px 64px
-    ),
-    #090704;
-}
-
-.wl-app-shell[data-art-style='terminal'] .wl-hand-dock {
-  background: #0c0904;
-  border-top: 1.5px solid rgba(255, 179, 71, 0.55);
-}
-
-.wl-app-shell[data-art-style='terminal'] .wl-card {
-  background: linear-gradient(180deg, #161006 0%, #0b0804 100%);
-  border: 1.5px solid rgba(255, 179, 71, 0.62);
-  box-shadow: 0 0 12px rgba(255, 179, 71, 0.12), inset 0 0 10px rgba(255, 179, 71, 0.08);
-}
-
-.wl-app-shell[data-art-style='terminal'] .wl-card:hover:not(.wl-card--disabled) {
-  border-color: #ffd384;
-  box-shadow: 0 0 22px rgba(255, 179, 71, 0.45);
-}
-
-.wl-app-shell[data-art-style='terminal'] .wl-btn-start,
-.wl-app-shell[data-art-style='terminal'] .wl-btn-primary,
-.wl-app-shell[data-art-style='terminal'] .wl-end-turn-btn {
-  background: #ffb347;
-  color: #0b0804;
-  border: 1.5px solid #ffe0a3;
-  box-shadow: 0 0 18px rgba(255, 179, 71, 0.4);
-  text-shadow: none;
-}
-
-.wl-app-shell[data-art-style='terminal'] .wl-energy-orb {
-  background: radial-gradient(circle, #38250a 0%, #120c04 75%);
-  border: 2px solid #ffb347;
-  color: #ffd280;
-  box-shadow: 0 0 22px rgba(255, 179, 71, 0.42), inset 0 0 12px rgba(255, 179, 71, 0.25);
-}
-
-.wl-app-shell[data-art-style='terminal'] .wl-corner-gear-btn,
-.wl-app-shell[data-art-style='terminal'] .wl-codex-fab {
-  background: #0e0a04;
-  border: 1.5px solid #ffb347;
-  color: #ffc86b;
-  box-shadow: 0 0 18px rgba(255, 179, 71, 0.28), inset 0 0 10px rgba(255, 179, 71, 0.1);
-}
-
-.wl-app-shell[data-art-style='terminal'] .wl-codex-fab__icon {
-  background: #ffb347;
-  color: #0b0804;
-  border-radius: 2px;
-}
-
-.wl-app-shell[data-art-style='terminal'] .wl-codex-fab__kbd {
-  border-color: rgba(255, 179, 71, 0.55);
-  color: #ffb347;
-}
-
-/* ==========================================================================
-   方案 C：枪手旅途手札（Gunslinger's Field Journal）全局视觉升级
-   ========================================================================== */
-.wl-app-shell[data-art-style='journal'] {
-  --bg-obsidian: #1b120c;
-  --bg-panel: #281b12;
-  --bg-panel-elev: #352418;
-  --border-rust: #6f4e32;
-  --border-brass: #c9a165;
-  --text-ivory: #f5ead4;
-  --text-dust: #bfa686;
-  --font-display: 'KaiTi', 'STKaiti', '楷体', 'Songti SC', Georgia, serif;
-  background:
-    radial-gradient(ellipse at 25% 18%, rgba(214, 166, 98, 0.14), transparent 54%),
-    radial-gradient(ellipse at 82% 85%, rgba(122, 48, 32, 0.16), transparent 52%),
-    linear-gradient(160deg, #271a11 0%, #18100a 100%);
-}
-
-.wl-app-shell[data-art-style='journal'] .wl-topbar {
-  background: linear-gradient(180deg, #3a2618 0%, #26180f 100%);
-  border-bottom: 2px dashed rgba(215, 182, 128, 0.42);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
-}
-
-.wl-app-shell[data-art-style='journal'] .wl-title-screen {
-  background:
-    radial-gradient(circle at 68% 40%, rgba(212, 165, 92, 0.16), transparent 48%),
-    linear-gradient(135deg, #24170f 0%, #342216 48%, #1a110b 100%);
-}
-
-.wl-app-shell[data-art-style='journal'] .wl-title-logo {
-  font-family: var(--font-display);
-  color: #f6e7c6;
-  text-shadow: 0 4px 20px rgba(154, 52, 18, 0.35);
-}
-
-.wl-app-shell[data-art-style='journal'] .wl-poster-frame {
-  border: 6px solid #efe1be;
-  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.72);
-  border-radius: 4px;
-}
-
-.wl-app-shell[data-art-style='journal'] .wl-poster-frame--main {
-  transform: rotate(-1.8deg);
-}
-
-.wl-app-shell[data-art-style='journal'] .wl-poster-frame--dog {
-  transform: rotate(2.1deg);
-}
-
-.wl-app-shell[data-art-style='journal'] .wl-btn-start,
-.wl-app-shell[data-art-style='journal'] .wl-btn-primary {
-  background: linear-gradient(180deg, #8e3222 0%, #5e1f15 100%);
-  border: 1.5px solid #dfba7c;
-  box-shadow: 0 6px 20px rgba(94, 31, 21, 0.45);
-}
-
-.wl-app-shell[data-art-style='journal'] .wl-card {
-  background: linear-gradient(180deg, #3b281a 0%, #24170e 100%);
-  border: 2px solid #c69f64;
-  outline: 1px dashed rgba(242, 224, 185, 0.35);
-  outline-offset: -5px;
-}
-
-.wl-app-shell[data-art-style='journal'] .wl-combat-stage {
-  background:
-    radial-gradient(ellipse at 50% 92%, rgba(202, 146, 74, 0.2), transparent 58%),
-    linear-gradient(180deg, #21150e 0%, #302015 58%, #1e130c 100%);
-}
-
-.wl-app-shell[data-art-style='journal'] .wl-hand-dock {
-  background: linear-gradient(180deg, #2c1d13 0%, #1b110b 100%);
-  border-top: 2px dashed rgba(212, 174, 118, 0.36);
-}
-
-.wl-app-shell[data-art-style='journal'] .wl-codex-fab {
-  background: linear-gradient(180deg, #52331f 0%, #311d11 100%);
-  border: 2px solid #d5b27a;
-  outline: 1px dashed rgba(245, 229, 195, 0.4);
-  outline-offset: -4px;
-}
-
-.wl-app-shell[data-art-style='journal'] .wl-codex-fab__icon {
-  background: linear-gradient(135deg, #8c2f20, #5c1c13);
-}
-
-/* 三套主题在奖励 / 商店 / 篝火 / 事件 / 结算面板上的精细延伸 */
-.wl-app-shell[data-art-style='dossier'] .wl-reward-panel,
-.wl-app-shell[data-art-style='dossier'] .wl-campfire-panel,
-.wl-app-shell[data-art-style='dossier'] .wl-event-panel,
-.wl-app-shell[data-art-style='dossier'] .wl-endgame-panel,
-.wl-app-shell[data-art-style='dossier'] .wl-shop-section {
+.wl-app-shell .wl-reward-panel,
+.wl-app-shell .wl-campfire-panel,
+.wl-app-shell .wl-event-panel,
+.wl-app-shell .wl-endgame-panel,
+.wl-app-shell .wl-shop-section {
   background: linear-gradient(180deg, #25180f 0%, #170f0a 100%);
   border: 2px solid #b58441;
   box-shadow: 0 22px 54px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 224, 172, 0.14);
-}
-
-.wl-app-shell[data-art-style='terminal'] .wl-reward-panel,
-.wl-app-shell[data-art-style='terminal'] .wl-campfire-panel,
-.wl-app-shell[data-art-style='terminal'] .wl-event-panel,
-.wl-app-shell[data-art-style='terminal'] .wl-endgame-panel,
-.wl-app-shell[data-art-style='terminal'] .wl-shop-section,
-.wl-app-shell[data-art-style='terminal'] .wl-ammo-counter {
-  background: #0d0a04;
-  border: 1.5px solid rgba(255, 179, 71, 0.6);
-  border-radius: 3px;
-  box-shadow: 0 0 24px rgba(255, 179, 71, 0.12), inset 0 0 16px rgba(255, 179, 71, 0.06);
-}
-
-.wl-app-shell[data-art-style='terminal'] .wl-reward-row,
-.wl-app-shell[data-art-style='terminal'] .wl-shop-relic-card,
-.wl-app-shell[data-art-style='terminal'] .wl-remove-card-box,
-.wl-app-shell[data-art-style='terminal'] .wl-campfire-choice,
-.wl-app-shell[data-art-style='terminal'] .wl-event-choice-btn {
-  background: rgba(255, 179, 71, 0.05);
-  border-color: rgba(255, 179, 71, 0.38);
-  border-radius: 3px;
-}
-
-.wl-app-shell[data-art-style='journal'] .wl-reward-panel,
-.wl-app-shell[data-art-style='journal'] .wl-campfire-panel,
-.wl-app-shell[data-art-style='journal'] .wl-event-panel,
-.wl-app-shell[data-art-style='journal'] .wl-endgame-panel,
-.wl-app-shell[data-art-style='journal'] .wl-shop-section {
-  background: linear-gradient(180deg, #322115 0%, #21150d 100%);
-  border: 2px solid #caa264;
-  outline: 1px dashed rgba(242, 224, 185, 0.3);
-  outline-offset: -6px;
 }
 
 /* ==========================================================================
@@ -498,36 +215,16 @@
 }
 
 .wl-settings-modal {
-  width: min(860px, 94vw);
+  width: min(760px, 94vw);
   max-height: 90vh;
   border-radius: 16px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1.5px solid var(--border-brass);
-  background: #1a120d;
+  border: 2px solid #c9974c;
+  background: linear-gradient(180deg, #2a1c12 0%, #1b120b 100%);
   color: #f4e6d0;
   box-shadow: 0 28px 72px rgba(0, 0, 0, 0.85);
-}
-
-.wl-settings-modal--dossier {
-  background: linear-gradient(180deg, #2a1c12 0%, #1b120b 100%);
-  border: 2px solid #c9974c;
-}
-
-.wl-settings-modal--terminal {
-  background: #0a0804;
-  border: 2px solid #ffb347;
-  border-radius: 4px;
-  color: #ffca73;
-  box-shadow: 0 0 42px rgba(255, 179, 71, 0.22), 0 24px 64px rgba(0, 0, 0, 0.9);
-}
-
-.wl-settings-modal--journal {
-  background: linear-gradient(180deg, #352316 0%, #22160e 100%);
-  border: 2px solid #d2ad71;
-  outline: 1px dashed rgba(243, 225, 187, 0.35);
-  outline-offset: -6px;
 }
 
 .wl-settings-header {
@@ -588,357 +285,6 @@
   font-size: 13.5px;
   font-weight: 700;
   letter-spacing: 0.4px;
-}
-
-/* 三套方案可视化卡片网格 */
-.wl-style-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-}
-
-.wl-style-card {
-  text-align: left;
-  padding: 12px;
-  border-radius: 12px;
-  border: 1.5px solid rgba(183, 134, 68, 0.35);
-  background: rgba(0, 0, 0, 0.26);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
-}
-
-.wl-style-card:hover {
-  transform: translateY(-2px);
-  border-color: #eab308;
-}
-
-.wl-style-card.is-active {
-  border-color: #fbbf24;
-  background: rgba(245, 158, 11, 0.12);
-  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.26), 0 12px 24px rgba(0, 0, 0, 0.38);
-}
-
-.wl-style-card__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 11px;
-}
-
-.wl-style-card__letter {
-  font-weight: 800;
-  letter-spacing: 0.8px;
-  color: #eab308;
-}
-
-.wl-style-card__active-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: #22c55e;
-  color: #052e16;
-  font-weight: 800;
-}
-
-.wl-style-card__switch-hint {
-  opacity: 0.6;
-}
-
-.wl-style-card__info strong {
-  display: block;
-  font-size: 14.5px;
-  margin-bottom: 3px;
-}
-
-.wl-style-card__info p {
-  font-size: 11.5px;
-  opacity: 0.74;
-}
-
-.wl-style-card__tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-
-.wl-style-card__tags span {
-  font-size: 10px;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-/* 三套微型实景缩略预览画框 */
-.wl-style-mini {
-  height: 92px;
-  border-radius: 8px;
-  padding: 8px;
-  overflow: hidden;
-  position: relative;
-}
-
-.wl-style-mini--dossier {
-  background: radial-gradient(circle at 30% 20%, #5a3a22, #26170d);
-  display: flex;
-  flex-direction: column;
-}
-
-.wl-mini-folder-tabs {
-  display: flex;
-  gap: 3px;
-  margin-left: 4px;
-}
-
-.wl-mini-folder-tabs span {
-  width: 24px;
-  height: 7px;
-  border-radius: 3px 3px 0 0;
-  background: #b99962;
-}
-
-.wl-mini-folder-tabs span.is-on {
-  background: #e9d6ac;
-}
-
-.wl-mini-dossier-sheet {
-  flex: 1;
-  background: #e9d6ac;
-  border-radius: 0 5px 5px 5px;
-  padding: 6px;
-  display: grid;
-  grid-template-columns: 1.05fr 1fr;
-  gap: 8px;
-  align-items: center;
-}
-
-.wl-mini-wanted {
-  height: 100%;
-  background: #d8ba84;
-  border: 1.5px double #5b3a1e;
-  transform: rotate(-2deg);
-  padding: 3px;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.wl-mini-pin {
-  position: absolute;
-  top: -3px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #b91c1c;
-}
-
-.wl-mini-wanted-hd {
-  font-size: 8px;
-  font-weight: 900;
-  letter-spacing: 2px;
-  color: #3a2413;
-  font-family: Georgia, serif;
-}
-
-.wl-mini-wanted-box {
-  width: 78%;
-  flex: 1;
-  margin-top: 2px;
-  background: linear-gradient(#9b7b4c, #684f2c);
-  border: 1px solid #5b3a1e;
-}
-
-.wl-mini-stamp {
-  position: absolute;
-  right: 3px;
-  bottom: 3px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  border: 1.5px solid #a3261c;
-}
-
-.wl-mini-dossier-lines {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.wl-mini-dossier-lines i {
-  display: block;
-  height: 4px;
-  border-radius: 2px;
-  background: rgba(58, 36, 19, 0.42);
-}
-
-.wl-mini-dossier-lines i.short {
-  width: 62%;
-}
-
-/* 方案 B 微型预览 */
-.wl-style-mini--terminal {
-  background: #090703;
-  border: 1px solid rgba(255, 179, 71, 0.65);
-  color: #ffb347;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.wl-style-mini--terminal::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.35) 0 1px, transparent 1px 3px);
-  pointer-events: none;
-}
-
-.wl-mini-term-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 8px;
-  font-family: Consolas, monospace;
-  border-bottom: 1px solid rgba(255, 179, 71, 0.35);
-  padding-bottom: 2px;
-}
-
-.wl-mini-led {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #ffb347;
-  box-shadow: 0 0 6px #ffb347;
-}
-
-.wl-mini-term-grid {
-  flex: 1;
-  display: grid;
-  grid-template-columns: 1fr 48px;
-  gap: 6px;
-  align-items: center;
-}
-
-.wl-mini-term-lines {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.wl-mini-term-lines .hl {
-  font-size: 9px;
-  font-family: Consolas, monospace;
-}
-
-.wl-mini-term-lines i {
-  display: block;
-  height: 3px;
-  background: rgba(255, 179, 71, 0.45);
-}
-
-.wl-mini-term-lines i.short {
-  width: 58%;
-}
-
-.wl-mini-radar {
-  width: 48px;
-  height: 48px;
-  stroke: #ffb347;
-  fill: none;
-  stroke-width: 1.4;
-}
-
-/* 方案 C 微型预览 */
-.wl-style-mini--journal {
-  background: linear-gradient(135deg, #3c2415, #21130b);
-  display: flex;
-  flex-direction: column;
-}
-
-.wl-mini-ribbons {
-  display: flex;
-  gap: 4px;
-  margin-left: 8px;
-}
-
-.wl-mini-ribbons i {
-  width: 16px;
-  height: 6px;
-  border-radius: 2px 2px 0 0;
-}
-
-.wl-mini-book {
-  flex: 1;
-  background: #4e2f1b;
-  padding: 4px;
-  border-radius: 4px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2px;
-}
-
-.wl-mini-page {
-  background: #f2e4c4;
-  padding: 5px;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.wl-mini-page--l {
-  background: linear-gradient(90deg, #f2e4c4 82%, #d5c198 100%);
-}
-
-.wl-mini-page--r {
-  background: linear-gradient(270deg, #f2e4c4 82%, #d5c198 100%);
-}
-
-.wl-mini-tape {
-  position: absolute;
-  top: 2px;
-  left: 16px;
-  width: 24px;
-  height: 6px;
-  background: rgba(215, 198, 152, 0.85);
-  transform: rotate(-8deg);
-}
-
-.wl-mini-sketch {
-  height: 32px;
-  margin-top: 4px;
-  border: 1px dashed #6b4e33;
-  background: repeating-linear-gradient(
-    45deg,
-    transparent 0 4px,
-    rgba(90, 62, 34, 0.12) 4px 5px
-  );
-}
-
-.wl-mini-page i {
-  display: block;
-  height: 3.5px;
-  background: rgba(54, 38, 25, 0.4);
-  border-radius: 1px;
-}
-
-.wl-mini-page i.red {
-  background: rgba(163, 38, 28, 0.65);
-  width: 75%;
-}
-
-.wl-mini-curl {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 12px;
-  height: 12px;
-  background: linear-gradient(315deg, #3c2415 0 50%, #d3be94 50% 100%);
 }
 
 /* 声音与视觉开关行 */
@@ -1092,12 +438,6 @@
   margin-right: 4px;
 }
 
-@media (max-width: 780px) {
-  .wl-style-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
 /* ==========================================================================
    主菜单四大核心入口（开始新游戏 / 继续游戏 / 百科全书 / 退出游戏）& 设置内 Git 区
    ========================================================================== */
@@ -1177,8 +517,8 @@
 
 .wl-menu-btn--primary {
   padding: 14px 16px;
-  border-color: #f5b952;
-  background: linear-gradient(135deg, #c2571b 0%, #8b2814 100%);
+  border: 1.5px solid #e5aa5e;
+  background: linear-gradient(180deg, #b83823 0%, #7c1f14 100%);
   color: #fff7eb;
   box-shadow: 0 10px 26px rgba(173, 55, 22, 0.42), inset 0 1px 0 rgba(255, 232, 194, 0.28);
 }
@@ -1207,7 +547,7 @@
 
 .wl-quit-notice {
   margin-top: 10px;
-  max-width: 440px;
+  max-width: 476px;
   padding: 9px 12px;
   border-radius: 8px;
   background: rgba(245, 158, 11, 0.12);
@@ -1226,7 +566,7 @@
 
 .wl-seed-collapse {
   margin-top: 12px;
-  max-width: 440px;
+  max-width: 476px;
 }
 
 .wl-seed-toggle {
@@ -1247,49 +587,6 @@
 
 .wl-seed-row--compact {
   margin-top: 8px;
-}
-
-/* 三套美术风格下的主菜单专属塑造 */
-.wl-app-shell[data-art-style='dossier'] .wl-menu-btn--primary {
-  background: linear-gradient(180deg, #b83823 0%, #7c1f14 100%);
-  border: 1.5px solid #e5aa5e;
-}
-
-.wl-app-shell[data-art-style='terminal'] .wl-menu-btn {
-  border-radius: 3px;
-  background: rgba(255, 179, 71, 0.05);
-  border: 1.5px solid rgba(255, 179, 71, 0.5);
-  color: #ffca73;
-}
-
-.wl-app-shell[data-art-style='terminal'] .wl-menu-btn--primary {
-  background: #ffb347;
-  color: #0b0804;
-  border-color: #ffe2a8;
-  box-shadow: 0 0 22px rgba(255, 179, 71, 0.38);
-}
-
-.wl-app-shell[data-art-style='terminal'] .wl-menu-btn--primary .wl-menu-btn__icon {
-  background: rgba(11, 8, 4, 0.16);
-  border-color: rgba(11, 8, 4, 0.35);
-  color: #0b0804;
-}
-
-.wl-app-shell[data-art-style='terminal'] .wl-menu-btn:hover:not(:disabled) {
-  border-color: #ffd588;
-  box-shadow: 0 0 18px rgba(255, 179, 71, 0.32);
-}
-
-.wl-app-shell[data-art-style='journal'] .wl-menu-btn {
-  background: linear-gradient(180deg, #362417 0%, #24170f 100%);
-  border: 1.5px solid #c9a165;
-  outline: 1px dashed rgba(242, 224, 185, 0.25);
-  outline-offset: -4px;
-}
-
-.wl-app-shell[data-art-style='journal'] .wl-menu-btn--primary {
-  background: linear-gradient(180deg, #8e3222 0%, #5c1e14 100%);
-  border-color: #e4be7e;
 }
 
 /* 设置弹窗内的 Git 区块微调 */
@@ -1324,9 +621,8 @@
   white-space: nowrap;
 }
 
-
 /* ==========================================================================
-   本地自动存档 UI：继续游戏点亮态 / 覆盖确认弹窗 / 顶栏返回 / 设置放弃本局 / 三套风格微提示
+   本地自动存档 UI：继续游戏点亮态 / 覆盖确认弹窗 / 顶栏返回 / 设置放弃本局 / 存档微提示
    ========================================================================== */
 .wl-menu-btn--continue {
   border-color: #d9a04b;
@@ -1369,12 +665,6 @@
   color: #f6dfba;
 }
 
-.wl-app-shell[data-art-style='terminal'] .wl-continue-stats span {
-  border-radius: 2px;
-  border-color: rgba(255, 179, 71, 0.42);
-  color: #ffd58a;
-}
-
 .wl-menu-btn__tag--active {
   background: rgba(34, 197, 94, 0.16);
   border-color: rgba(74, 222, 128, 0.48);
@@ -1383,7 +673,7 @@
 
 .wl-save-notice {
   margin-top: 10px;
-  max-width: 440px;
+  max-width: 476px;
   padding: 9px 12px;
   border-radius: 8px;
   display: flex;
@@ -1511,33 +801,13 @@
   width: min(500px, 92vw);
   border-radius: 14px;
   padding: 20px 22px;
-  border: 1.5px solid var(--border-brass);
-  background: #1c130d;
+  border: 2px solid #c9974c;
+  background: linear-gradient(180deg, #2b1d13 0%, #19100a 100%);
   color: #f4e6d0;
   box-shadow: 0 28px 68px rgba(0, 0, 0, 0.88);
   display: flex;
   flex-direction: column;
   gap: 16px;
-}
-
-.wl-confirm-modal--dossier {
-  background: linear-gradient(180deg, #2b1d13 0%, #19100a 100%);
-  border: 2px solid #c9974c;
-}
-
-.wl-confirm-modal--terminal {
-  background: #0b0804;
-  border: 2px solid #ffb347;
-  border-radius: 4px;
-  color: #ffca73;
-  box-shadow: 0 0 38px rgba(255, 179, 71, 0.24), 0 24px 60px rgba(0, 0, 0, 0.92);
-}
-
-.wl-confirm-modal--journal {
-  background: linear-gradient(180deg, #352316 0%, #22160e 100%);
-  border: 2px solid #d2ad71;
-  outline: 1px dashed rgba(243, 225, 187, 0.34);
-  outline-offset: -6px;
 }
 
 .wl-confirm-modal__head {
@@ -1609,7 +879,7 @@
   flex-wrap: wrap;
 }
 
-/* 三套美术风格适配的轻量自动存档微提示浮标 */
+/* 轻量自动存档微提示浮标 */
 @keyframes wlAutosaveFade {
   0% {
     opacity: 0;
@@ -1640,10 +910,10 @@
   gap: 8px;
   padding: 8px 13px;
   border-radius: 10px;
-  border: 1.5px solid rgba(201, 151, 76, 0.65);
-  background: rgba(24, 16, 11, 0.94);
+  border: 1.5px solid #cfa058;
+  background: linear-gradient(180deg, rgba(50, 33, 20, 0.96) 0%, rgba(27, 17, 10, 0.96) 100%);
   color: #f6e4c6;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 224, 172, 0.2);
   backdrop-filter: blur(6px);
   animation: wlAutosaveFade 2.4s ease forwards;
 }
@@ -1686,64 +956,4 @@
 .wl-autosave-toast__body span {
   opacity: 0.8;
   font-size: 11.5px;
-}
-
-/* 方案 A：荒原赏金档案柜风格微提示与继续按钮 */
-.wl-app-shell[data-art-style='dossier'] .wl-autosave-toast {
-  background: linear-gradient(180deg, rgba(50, 33, 20, 0.96) 0%, rgba(27, 17, 10, 0.96) 100%);
-  border: 1.5px solid #cfa058;
-  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 224, 172, 0.2);
-}
-
-/* 方案 B：避难所废土终端风格微提示与继续按钮 */
-.wl-app-shell[data-art-style='terminal'] .wl-menu-btn--continue {
-  border-radius: 3px;
-  border: 1.5px solid #ffb347;
-  background: rgba(255, 179, 71, 0.13);
-  color: #ffd58a;
-  box-shadow: 0 0 18px rgba(255, 179, 71, 0.24);
-}
-
-.wl-app-shell[data-art-style='terminal'] .wl-menu-btn__tag--active {
-  border-radius: 2px;
-  background: rgba(255, 179, 71, 0.18);
-  border-color: #ffb347;
-  color: #ffe0a3;
-}
-
-.wl-app-shell[data-art-style='terminal'] .wl-autosave-toast {
-  border-radius: 3px;
-  background: rgba(11, 8, 4, 0.96);
-  border: 1.5px solid #ffb347;
-  color: #ffd180;
-  font-family: Consolas, monospace;
-  box-shadow: 0 0 20px rgba(255, 179, 71, 0.32);
-}
-
-.wl-app-shell[data-art-style='terminal'] .wl-autosave-toast__dot {
-  background: #ffb347;
-  box-shadow: 0 0 10px #ffb347;
-}
-
-.wl-app-shell[data-art-style='terminal'] .wl-save-path-code,
-.wl-app-shell[data-art-style='terminal'] .wl-confirm-summary-card,
-.wl-app-shell[data-art-style='terminal'] .wl-btn-danger,
-.wl-app-shell[data-art-style='terminal'] .wl-save-notice {
-  border-radius: 3px;
-}
-
-/* 方案 C：枪手旅途手札风格微提示与继续按钮 */
-.wl-app-shell[data-art-style='journal'] .wl-menu-btn--continue {
-  background: linear-gradient(180deg, #472e1c 0%, #2d1c11 100%);
-  border: 1.5px solid #e0ba7c;
-  outline: 1px dashed rgba(245, 229, 195, 0.38);
-  outline-offset: -4px;
-}
-
-.wl-app-shell[data-art-style='journal'] .wl-autosave-toast {
-  background: linear-gradient(180deg, rgba(65, 42, 26, 0.96) 0%, rgba(39, 25, 15, 0.96) 100%);
-  border: 1.5px solid #d5b27a;
-  outline: 1px dashed rgba(245, 229, 195, 0.35);
-  outline-offset: -4px;
-  color: #f6e7c8;
 }

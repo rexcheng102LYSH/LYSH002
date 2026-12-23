@@ -19,7 +19,6 @@ import {
   type EnemyEntry,
 } from '../../codex/codexIndex';
 import type { EnemyTier } from '../../engine/types';
-import type { ArtStyle } from '../../services/settings';
 import type { CodexProgress } from '../../services/codexProgress';
 import { audioEngine } from '../../services/audioEngine';
 import { EnemyEmblem } from './EnemyEmblem';
@@ -27,7 +26,6 @@ import { EnemyEmblem } from './EnemyEmblem';
 interface CodexEnemyViewProps {
   codex: CodexIndex;
   progress: CodexProgress;
-  artStyle: ArtStyle;
   query: string;
   selectedId: string | null;
   onSelect: (id: string) => void;
@@ -35,11 +33,6 @@ interface CodexEnemyViewProps {
 }
 
 type TierFilter = 'all' | EnemyTier;
-
-function buildAsciiHpBar(hp: number, maxRef = 240): string {
-  const filled = Math.max(2, Math.min(20, Math.round((hp / maxRef) * 20)));
-  return `[${'█'.repeat(filled)}${'·'.repeat(20 - filled)}]`;
-}
 
 function buildFieldNote(enemy: EnemyEntry): string {
   const highHit = enemy.maxHit;
@@ -61,7 +54,6 @@ function buildFieldNote(enemy: EnemyEntry): string {
 export const CodexEnemyView: React.FC<CodexEnemyViewProps> = ({
   codex,
   progress,
-  artStyle,
   query,
   selectedId,
   onSelect,
@@ -100,7 +92,7 @@ export const CodexEnemyView: React.FC<CodexEnemyViewProps> = ({
   const encountered = active ? progress.enemiesEncountered[active.id] ?? 0 : 0;
 
   return (
-    <div className={`cdx-split cdx-split--${artStyle}`}>
+    <div className="cdx-split">
       {/* 左栏：敌人目录 */}
       <div className="cdx-pane cdx-pane--list">
         <div className="cdx-filter-bar">
@@ -123,7 +115,7 @@ export const CodexEnemyView: React.FC<CodexEnemyViewProps> = ({
           </div>
         </div>
 
-        <div className={`cdx-enemy-grid cdx-enemy-grid--${artStyle}`}>
+        <div className="cdx-enemy-grid">
           {filtered.length === 0 ? (
             <div className="cdx-empty">没有符合筛选条件的敌人。</div>
           ) : (
@@ -141,32 +133,20 @@ export const CodexEnemyView: React.FC<CodexEnemyViewProps> = ({
                   ].join(' ')}
                   onClick={() => {
                     onSelect(entry.id);
-                    audioEngine.playStyleCue(artStyle);
+                    audioEngine.playStamp();
                   }}
                 >
-                  {artStyle === 'dossier' && <span className="cdx-pin" aria-hidden="true" />}
-                  {artStyle === 'terminal' ? (
-                    <div className="cdx-term-row">
-                      <span className="cdx-term-cursor">{isSelected ? '▶' : ' '}</span>
-                      <span className="cdx-term-name">{entry.def.name}</span>
-                      <span className="cdx-term-meta">
-                        HP {entry.def.maxHp} · {ENEMY_TIER_LABEL[entry.def.tier]}
-                      </span>
-                    </div>
-                  ) : (
-                    <>
-                      <div className="cdx-enemy-tile__top">
-                        <span className={`cdx-tier-tag cdx-tier-tag--${entry.def.tier}`}>
-                          {ENEMY_TIER_LABEL[entry.def.tier]}
-                        </span>
-                        <span className="cdx-enemy-tile__hp">HP {entry.def.maxHp}</span>
-                      </div>
-                      <EnemyEmblem enemy={entry.def} artStyle={artStyle} size="sm" />
-                      <div className="cdx-enemy-tile__name">{entry.def.name}</div>
-                      <div className="cdx-enemy-tile__sub">{entry.def.title}</div>
-                      {k > 0 && <span className="cdx-kill-badge">击毙 ×{k}</span>}
-                    </>
-                  )}
+                  <span className="cdx-pin" aria-hidden="true" />
+                  <div className="cdx-enemy-tile__top">
+                    <span className={`cdx-tier-tag cdx-tier-tag--${entry.def.tier}`}>
+                      {ENEMY_TIER_LABEL[entry.def.tier]}
+                    </span>
+                    <span className="cdx-enemy-tile__hp">HP {entry.def.maxHp}</span>
+                  </div>
+                  <EnemyEmblem enemy={entry.def} size="sm" />
+                  <div className="cdx-enemy-tile__name">{entry.def.name}</div>
+                  <div className="cdx-enemy-tile__sub">{entry.def.title}</div>
+                  {k > 0 && <span className="cdx-kill-badge">击毙 ×{k}</span>}
                 </button>
               );
             })
@@ -174,74 +154,36 @@ export const CodexEnemyView: React.FC<CodexEnemyViewProps> = ({
         </div>
       </div>
 
-      {/* 右栏：敌人深度档案（随三套风格呈现通缉令 / 终端雷达 / 手札素描） */}
+      {/* 右栏：敌人深度档案（荒原悬赏通缉令） */}
       <aside className="cdx-pane cdx-pane--detail">
         {!active ? (
           <div className="cdx-empty">请选择一名敌人查看详细情报。</div>
         ) : (
           <div className="cdx-detail-scroll">
-            {/* 头部主视觉：按风格差异化呈现 */}
-            <div className={`cdx-enemy-hero cdx-enemy-hero--${artStyle}`}>
-              {/* 方案 A：复古西部 WANTED 通缉令海报 */}
-              {artStyle === 'dossier' && (
-                <div className="cdx-wanted-poster">
-                  <span className="cdx-pin cdx-pin--center" aria-hidden="true" />
-                  <div className="cdx-wanted-title">WANTED</div>
-                  <div className="cdx-wanted-sub">DEAD OR ALIVE · 荒原悬赏令</div>
-                  <EnemyEmblem enemy={active.def} artStyle="dossier" size="lg" />
-                  <div className="cdx-wanted-name">{active.def.name}</div>
-                  <div className="cdx-wanted-role">
-                    {active.def.title} · {ENEMY_TIER_LABEL[active.def.tier]}
-                  </div>
-                  <div className="cdx-wanted-reward">
-                    REWARD {goldRange ?? '面议'}
-                  </div>
-                  <div className="cdx-wanted-drop">{active.reward}</div>
-                  <div
-                    key={`${active.id}-${kills}`}
-                    className={`cdx-stamp ${kills > 0 ? 'is-killed' : 'is-active-bounty'}`}
-                  >
-                    <span>{kills > 0 ? '已击毙' : '通缉中'}</span>
-                    <strong>{kills > 0 ? `×${kills}` : `HP ${active.def.maxHp}`}</strong>
-                  </div>
+            <div className="cdx-enemy-hero">
+              <div className="cdx-wanted-poster">
+                <span className="cdx-pin cdx-pin--center" aria-hidden="true" />
+                <div className="cdx-wanted-title">WANTED</div>
+                <div className="cdx-wanted-sub">DEAD OR ALIVE · 荒原悬赏令</div>
+                <EnemyEmblem enemy={active.def} size="lg" />
+                <div className="cdx-wanted-name">{active.def.name}</div>
+                <div className="cdx-wanted-role">
+                  {active.def.title} · {ENEMY_TIER_LABEL[active.def.tier]}
                 </div>
-              )}
-
-              {/* 方案 B：终端线框雷达扫描舱 */}
-              {artStyle === 'terminal' && (
-                <div className="cdx-term-scanner">
-                  <EnemyEmblem enemy={active.def} artStyle="terminal" size="lg" />
-                  <div className="cdx-term-scan-meta">
-                    <div>TARGET: #{active.id.toUpperCase()}</div>
-                    <div>CLASS: {ENEMY_TIER_LABEL[active.def.tier]}</div>
-                    <div>HP {buildAsciiHpBar(active.def.maxHp)} {active.def.maxHp}</div>
-                    <div>BOUNTY: {goldRange ?? 'N/A'} · KILLS: {kills}</div>
-                  </div>
+                <div className="cdx-wanted-reward">REWARD {goldRange ?? '面议'}</div>
+                <div className="cdx-wanted-drop">{active.reward}</div>
+                <div
+                  key={`${active.id}-${kills}`}
+                  className={`cdx-stamp ${kills > 0 ? 'is-killed' : 'is-active-bounty'}`}
+                >
+                  <span>{kills > 0 ? '已击毙' : '通缉中'}</span>
+                  <strong>{kills > 0 ? `×${kills}` : `HP ${active.def.maxHp}`}</strong>
                 </div>
-              )}
-
-              {/* 方案 C：旅途手札素描贴纸框 */}
-              {artStyle === 'journal' && (
-                <div className="cdx-journal-sketch-card">
-                  <span className="cdx-tape-lg" aria-hidden="true" />
-                  <EnemyEmblem enemy={active.def} artStyle="journal" size="lg" />
-                  <div className="cdx-journal-caption">
-                    <strong>{active.def.name}</strong>
-                    <span>
-                      {active.def.title} · 生命 {active.def.maxHp}
-                      {kills > 0 ? ` · 已击破 ${kills} 次` : ''}
-                    </span>
-                  </div>
-                </div>
-              )}
+              </div>
 
               {/* 核心数据摘要 */}
               <div className="cdx-enemy-summary">
-                <div className="cdx-eyebrow">
-                  {artStyle === 'terminal'
-                    ? `[THREAT_FILE // ${active.def.tier.toUpperCase()}]`
-                    : `档案编号 #${active.id}`}
-                </div>
+                <div className="cdx-eyebrow">档案编号 #{active.id}</div>
                 <h3 className="cdx-detail-title">
                   {active.def.name}
                   <small>{active.def.title}</small>

@@ -8,7 +8,6 @@ import {
   Sparkles,
 } from 'lucide-react';
 import type { CodexIndex, CodexTab } from '../../codex/codexIndex';
-import type { ArtStyle } from '../../services/settings';
 import type { CodexProgress } from '../../services/codexProgress';
 import { audioEngine } from '../../services/audioEngine';
 import { RichText } from './RichText';
@@ -16,7 +15,6 @@ import { RichText } from './RichText';
 interface CodexEventViewProps {
   codex: CodexIndex;
   progress: CodexProgress;
-  artStyle: ArtStyle;
   query: string;
   selectedId: string | null;
   onSelect: (id: string) => void;
@@ -26,7 +24,6 @@ interface CodexEventViewProps {
 export const CodexEventView: React.FC<CodexEventViewProps> = ({
   codex,
   progress,
-  artStyle,
   query,
   selectedId,
   onSelect,
@@ -46,7 +43,7 @@ export const CodexEventView: React.FC<CodexEventViewProps> = ({
     null;
 
   return (
-    <div className={`cdx-split cdx-split--${artStyle}`}>
+    <div className="cdx-split">
       {/* 左栏：事件列表 */}
       <div className="cdx-pane cdx-pane--list">
         <div className="cdx-filter-bar">
@@ -71,14 +68,12 @@ export const CodexEventView: React.FC<CodexEventViewProps> = ({
                   className={`cdx-event-tile ${isSelected ? 'is-selected' : ''}`}
                   onClick={() => {
                     onSelect(ev.id);
-                    audioEngine.playStyleCue(artStyle);
+                    audioEngine.playStamp();
                   }}
                 >
                   <div className="cdx-event-tile__head">
                     <span className="cdx-event-idx">
-                      {artStyle === 'terminal'
-                        ? `LOG_${String(idx + 1).padStart(2, '0')}`
-                        : `见闻 #${String(idx + 1).padStart(2, '0')}`}
+                      见闻 #{String(idx + 1).padStart(2, '0')}
                     </span>
                     <span className="cdx-event-choices-count">
                       {ev.choices.length} 个分支
@@ -96,19 +91,17 @@ export const CodexEventView: React.FC<CodexEventViewProps> = ({
         </div>
       </div>
 
-      {/* 右栏：事件剪报 / 异常日志 / 旅途见闻 */}
+      {/* 右栏：荒原公报剪报 */}
       <aside className="cdx-pane cdx-pane--detail">
         {!active ? (
           <div className="cdx-empty">请选择一则废土事件查看所有选项与结算详情。</div>
         ) : (
           <div className="cdx-detail-scroll">
-            <article className={`cdx-event-sheet cdx-event-sheet--${artStyle}`}>
-              {artStyle === 'dossier' && (
-                <div className="cdx-gazette-masthead">
-                  <span>荒原公报 · THE WASTELAND GAZETTE</span>
-                  <span>第 1 幕 · 实地见闻剪报</span>
-                </div>
-              )}
+            <article className="cdx-event-sheet">
+              <div className="cdx-gazette-masthead">
+                <span>荒原公报 · THE WASTELAND GAZETTE</span>
+                <span>第 1 幕 · 实地见闻剪报</span>
+              </div>
 
               <div className="cdx-event-sheet__head">
                 <div>

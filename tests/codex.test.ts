@@ -10,7 +10,7 @@ import {
 } from '../src/codex/codexIndex';
 import { auditCodex } from '../src/codex/codexStore';
 import { getGlossary } from '../src/codex/glossary';
-import { ART_STYLE_OPTIONS, settingsStore } from '../src/services/settings';
+import { settingsStore } from '../src/services/settings';
 
 describe('废土图鉴实时数据绑定与一致性体检', () => {
   it('自动完整收录 src/data 中全部卡牌、敌人、遗物与事件，零遗漏且零断链', () => {
@@ -77,25 +77,22 @@ describe('废土图鉴实时数据绑定与一致性体检', () => {
     expect(glossary.some((g) => g.id === 'bullet' && g.text.includes('12–18$'))).toBe(true);
   });
 
-  it('三套美术方案与声音设置可正常切换并通知订阅者', () => {
-    expect(ART_STYLE_OPTIONS.map((o) => o.id)).toEqual(['dossier', 'terminal', 'journal']);
-
+  it('声音与护眼设置可正常切换并通知订阅者', () => {
     let notified = 0;
     const unsub = settingsStore.subscribe(() => {
       notified += 1;
     });
 
-    settingsStore.update({ artStyle: 'terminal', soundEnabled: false });
-    expect(settingsStore.get().artStyle).toBe('terminal');
+    settingsStore.update({ soundEnabled: false, reduceMotion: true });
     expect(settingsStore.get().soundEnabled).toBe(false);
+    expect(settingsStore.get().reduceMotion).toBe(true);
     expect(notified).toBe(1);
 
-    settingsStore.update({ artStyle: 'journal', soundEnabled: true });
-    expect(settingsStore.get().artStyle).toBe('journal');
+    settingsStore.update({ soundEnabled: true, reduceMotion: false });
     expect(settingsStore.get().soundEnabled).toBe(true);
+    expect(settingsStore.get().reduceMotion).toBe(false);
+    expect(notified).toBe(2);
 
-    // 还原默认状态
-    settingsStore.update({ artStyle: 'dossier', soundEnabled: true, reduceMotion: false });
     unsub();
   });
 });

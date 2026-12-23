@@ -152,7 +152,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           type="button"
           className="wl-hud-btn wl-hud-btn--gear"
           onClick={onOpenSettings}
-          title="系统设置：切换三套美术风格 / 开关声音 / 放弃本局"
+          title="系统设置：开关声音 / 护眼模式 / 放弃本局"
         >
           <Settings size={15} className="wl-gear-spin" />
           <span>设置</span>
