@@ -10,6 +10,7 @@ import {
   AlertTriangle,
   X,
 } from 'lucide-react';
+import { playCard } from './engine/combatEngine';
 import {
   buyShopBullets,
   buyShopCard,
@@ -41,7 +42,8 @@ import {
   type SaveSummary,
   type SaveType,
 } from './engine/saveCodec';
-import type { RunState } from './engine/types';
+import type { CombatState, RunState } from './engine/types';
+import { VICTORY_HOLD_MS_FAST, VICTORY_HOLD_MS_NORMAL } from './stage3d/stageEventBridge';
 import { auditCodex, useCodex } from './codex/codexStore';
 import { audioEngine } from './services/audioEngine';
 import { codexProgressStore } from './services/codexProgress';
@@ -86,9 +88,12 @@ export const App: React.FC = () => {
   const [historyCount, setHistoryCount] = useState(0);
   const [overwriteConfirm, setOverwriteConfirm] = useState<{ seed?: number } | null>(null);
   const [autosaveToast, setAutosaveToast] = useState<AutosaveToastState | null>(null);
+  // 战斗最后一击立牌拍倒短留帧（240ms / 快速模式 120ms，任意点击或按键瞬跳，绝不延迟存档）
+  const [victoryHoldCombat, setVictoryHoldCombat] = useState<CombatState | null>(null);
 
   const saveQueueRef = useRef<Promise<void>>(Promise.resolve());
   const toastTimerRef = useRef<number | null>(null);
+  const victoryHoldTimerRef = useRef<number | null>(null);
   const toastIdRef = useRef(0);
   const storageInfoRef = useRef<SaveStorageInfo | null>(null);
 
@@ -101,13 +106,36 @@ export const App: React.FC = () => {
     audioEngine.muted = !settings.soundEnabled;
   }, [settings.soundEnabled]);
 
+  const clearVictoryHold = useCallback(() => {
+    if (victoryHoldTimerRef.current !== null) {
+      window.clearTimeout(victoryHoldTimerRef.current);
+      victoryHoldTimerRef.current = null;
+    }
+    setVictoryHoldCombat(null);
+  }, []);
+
   useEffect(() => {
     return () => {
       if (toastTimerRef.current !== null) {
         window.clearTimeout(toastTimerRef.current);
       }
+      if (victoryHoldTimerRef.current !== null) {
+        window.clearTimeout(victoryHoldTimerRef.current);
+      }
     };
   }, []);
+
+  // 胜利拍倒短留帧期间，任意点击或按键立即切入战利品页
+  useEffect(() => {
+    if (!victoryHoldCombat) return;
+    const skip = () => clearVictoryHold();
+    window.addEventListener('pointerdown', skip, { capture: true });
+    window.addEventListener('keydown', skip, { capture: true });
+    return () => {
+      window.removeEventListener('pointerdown', skip, { capture: true });
+      window.removeEventListener('keydown', skip, { capture: true });
+    };
+  }, [victoryHoldCombat, clearVictoryHold]);
 
   const showAutosaveToast = useCallback(
     (title: string, detail: string, kind: 'saved' | 'warning' = 'saved') => {
@@ -370,8 +398,49 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [overwriteConfirm]);
 
+  const handleCombatPlayCard = useCallback(
+    (cardUid: string, enemyUid: string | null) => {
+      const prev = runRef.current;
+      if (!prev || !prev.combat) return;
+      const prevCombat = prev.combat;
+      const next = playCombatCard(prev, cardUid, enemyUid);
+      if (next === prev) return;
+
+      // 逻辑状态与 POST_COMBAT 边界存档 0ms 立即固化
+      runRef.current = next;
+      setRun(next);
+
+      const decision = decideSaveTransition(prev, next);
+      if (decision.kind === 'save') {
+        persistRunBoundary(next, decision.saveType);
+      } else if (decision.kind === 'end') {
+        finalizeRunArchive(next, decision.outcome);
+      }
+
+      // 若本张牌斩杀最后一名敌人，展示 240ms（快速模式 120ms）立牌后倒与弹孔余韵，随时可点跳
+      if (
+        (next.screen === 'reward' || next.screen === 'victory') &&
+        !settings.reduceMotion
+      ) {
+        const previewSeed = ((prev.seed ^ Math.imul(prev.rngCalls + 1, 0x9e3779b1)) >>> 0) || 1;
+        const killedSnapshot = playCard(prevCombat, cardUid, enemyUid, previewSeed).state;
+        setVictoryHoldCombat(killedSnapshot);
+        if (victoryHoldTimerRef.current !== null) {
+          window.clearTimeout(victoryHoldTimerRef.current);
+        }
+        const holdMs = settings.fastCombatMode ? VICTORY_HOLD_MS_FAST : VICTORY_HOLD_MS_NORMAL;
+        victoryHoldTimerRef.current = window.setTimeout(() => {
+          victoryHoldTimerRef.current = null;
+          setVictoryHoldCombat(null);
+        }, holdMs);
+      }
+    },
+    [persistRunBoundary, finalizeRunArchive, settings.fastCombatMode, settings.reduceMotion],
+  );
+
   const commitStartNewRun = useCallback(
     (seed?: number) => {
+      clearVictoryHold();
       const next = createNewRun(seed);
       runRef.current = next;
       setRun(next);
@@ -379,7 +448,7 @@ export const App: React.FC = () => {
       setOverwriteConfirm(null);
       persistRunBoundary(next, 'RUN_START', true);
     },
-    [persistRunBoundary],
+    [clearVictoryHold, persistRunBoundary],
   );
 
   const handleTitleStartRun = useCallback(
@@ -432,14 +501,16 @@ export const App: React.FC = () => {
   const handleSaveAndBackToTitle = useCallback(() => {
     // 严格遵守 StS 房间边界规则：绝不在此处写入战斗中途/房间内未固化操作，
     // 仅等待已入队的边界存盘完成后返回主菜单并刷新摘要。
+    clearVictoryHold();
     runRef.current = null;
     setRun(null);
     setDeckOpen(false);
     setSettingsOpen(false);
     void saveQueueRef.current.then(() => refreshSaveSlot());
-  }, [refreshSaveSlot]);
+  }, [clearVictoryHold, refreshSaveSlot]);
 
   const handleAbandonRun = useCallback(() => {
+    clearVictoryHold();
     const current = runRef.current;
     if (current && current.screen !== 'victory' && current.screen !== 'defeat') {
       finalizeRunArchive(current, 'abandoned');
@@ -449,7 +520,7 @@ export const App: React.FC = () => {
     setDeckOpen(false);
     setSettingsOpen(false);
     void saveQueueRef.current.then(() => refreshSaveSlot());
-  }, [finalizeRunArchive, refreshSaveSlot]);
+  }, [clearVictoryHold, finalizeRunArchive, refreshSaveSlot]);
 
   const handleQuitGame = useCallback(() => {
     void saveQueueRef.current.finally(() => {
@@ -525,19 +596,25 @@ export const App: React.FC = () => {
               />
             )}
 
-            {run.screen === 'combat' && run.combat && (
+            {((run.screen === 'combat' && run.combat) || victoryHoldCombat) && (
               <CombatView
-                combat={run.combat}
-                onPlayCard={(cardUid, enemyUid) =>
-                  applyRunUpdate((prev) => playCombatCard(prev, cardUid, enemyUid))
+                combat={victoryHoldCombat ?? run.combat!}
+                hotkeysBlocked={
+                  deckOpen ||
+                  codexOpen ||
+                  settingsOpen ||
+                  gitOpen ||
+                  Boolean(overwriteConfirm) ||
+                  Boolean(victoryHoldCombat)
                 }
+                onPlayCard={handleCombatPlayCard}
                 onEndTurn={() => applyRunUpdate((prev) => endCombatTurn(prev))}
                 onInspectCard={(cardId) => openCodexAt({ tab: 'cards', id: cardId })}
                 onInspectEnemy={(templateId) => openCodexAt({ tab: 'enemies', id: templateId })}
               />
             )}
 
-            {run.screen === 'reward' && run.reward && (
+            {!victoryHoldCombat && run.screen === 'reward' && run.reward && (
               <RewardView
                 reward={run.reward}
                 dogMaxHp={run.dogMaxHp}
@@ -582,7 +659,7 @@ export const App: React.FC = () => {
               />
             )}
 
-            {(run.screen === 'victory' || run.screen === 'defeat') && (
+            {!victoryHoldCombat && (run.screen === 'victory' || run.screen === 'defeat') && (
               <div className="wl-scene-center">
                 <div className="wl-endgame-panel">
                   {run.screen === 'victory' ? (

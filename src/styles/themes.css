@@ -922,6 +922,10 @@
   animation: none;
 }
 
+.wl-app-shell[data-reduce-motion='true'] .wl-dmg-popup {
+  animation-duration: 0.55s;
+}
+
 .wl-autosave-toast__dot {
   width: 7px;
   height: 7px;

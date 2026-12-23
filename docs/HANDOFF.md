@@ -7,8 +7,9 @@
 ---
 
 ## 一、当前阶段与 Git 状态快照
-- **当前阶段**：**`v0.1.2-alpha.1`（`09cba68`，含本地自动存档与历史战绩系统）已推送至 `LYSH002`**；当前工作区已完成**视觉体系收口统一——无耦合彻底移除多余的终端/手札两套皮肤与多主题切换逻辑，全仓锁定单一「荒原赏金档案柜」视觉风格**，保留未提交状态待 Rexon 验收后按两回合确认制推送。
-- **版本基线**：`v0.1.2-alpha.1`（`09cba68`）。
+- **上一版本节点**：`v0.1.2-alpha.2`（`a12db31`，已推送至 `LYSH002`；最新正式标签 `v0.1.2-alpha.1` / `09cba68`）。
+- **当前版本目标（小更新 `v0.1.3-alpha.1`）**：
+  - **2.5D 废土立体微缩剧场 / 战损立牌沙盘**全部 5 阶段已落地（原生 Three.js + 固定 32° 沙盘 + 透明轮廓自动挤出立体立牌 + 0ms 真实穿透弹孔/透光阴影/三道利爪划痕着色器 + 高刚度发后即忘弹簧脉冲 + 并行 3D VFX 池与物理音效 + 零帧重绘 3D-to-2D 投影 HUD 与防重叠伤害飘字 + StS 级 0ms 极速连打与拖拽贝塞尔红箭链 / 点击 / `1-9/0` & `E` 快捷键 + 设置内「快速战斗模式」75ms/敌）。
 - **远程仓库**：`origin` → `https://github.com/rexcheng102LYSH/LYSH002.git`（分支 `main`）。
 - **隔离确认**：`git config --global` 与全局 `~/.gemini/GEMINI.md` 均未修改，未影响任何其他项目。
 
@@ -18,23 +19,24 @@
 
 | 目录 / 文件 | 职责与现状 |
 | :--- | :--- |
-| `src/data/` | `constants.ts`、`cards.ts`（10 张初始牌 + Alpha 扩展卡池）、`enemies.ts`、`relics.ts`、`events.ts`、`artManifest.ts`（零数值变动） |
-| `src/engine/` | `rng.ts`、`types.ts`、`mapGenerator.ts`（20F/60点+约束校验）、`combatEngine.ts`（人犬承伤/护盾代挡/溢出免伤/开枪耗弹）、`shopEngine.ts`（子弹 12–18$/10–20发）、`runEngine.ts`、`saveCodec.ts`（纯 TS 序列化/水合、`SaveFileV1`、`SaveSummary`、`RunRecord`、`decideSaveTransition`、战斗第 1 回合确定性重建、缺 ID 容错与 `schemaVersion` 校验） |
+| `src/data/` | `constants.ts`、`cards.ts`（10 张初始牌 + Alpha 扩展卡池）、`enemies.ts`、`relics.ts`、`events.ts`、`artManifest.ts`、`standeeManifest.ts`（全角色 + 9 怪立牌配置与 1–3 敌站位表，**零数值变动**） |
+| `src/engine/` | `rng.ts`、`types.ts`、`mapGenerator.ts`（20F/60点+约束校验）、`combatEngine.ts`（人犬承伤/护盾代挡/溢出免伤/开枪耗弹；仅向后兼容补充 `CombatEvent` 可选演出字段，**零 React/DOM/Three.js 依赖**）、`shopEngine.ts`、`runEngine.ts`、`saveCodec.ts`（原子存档序列化/水合、房间边界规则与坏档容错） |
+| `src/stage3d/` | `dioramaWorld.ts`（固定 32° 相机/18×10 平整走廊沙盘/胡桃木锈铁桌框/后景微缩道具/焦土夕阳与暗锈红背光）、`standeeImpulse.ts`（高刚度 ~140ms 发后即忘弹簧物理）、`standeeGeometry.ts`（Alpha 轮廓提取 + `ExtrudeGeometry` 厚度挤出 / 铆钉铁牌降级）、`standeeMaterial.ts`（`MeshStandardMaterial` + `onBeforeCompile` 穿透弹孔 `discard`、透光 `customDepthMaterial`、余烬冷却、3 道爪痕与闪白）、`fallbackStandeeTexture.ts`（9 怪程序化西部墨线透明剪影立牌，彻底消灭 Emoji）、`standeeActor.ts`、`vfxSystem.ts`（枪口点光/曳光/3D 黄铜弹壳弹跳/弹孔淡烟/碎屑/护盾弧光/护主金色波纹）、`stageEventBridge.ts`（玩家 0ms 并发 + 敌方 160ms/75ms 轻跳步进）、`DioramaStageController.ts`（Raycaster 拾取、ContextLost 恢复与 `dispose()`） |
 | `src/codex/` | `glossary.ts`、`codexIndex.ts`、`codexStore.ts`（零副本实时推导 + Vite HMR 体检） |
-| `src/components/` | `TitleScreen.tsx`（四大按钮 + 「继续游戏」点亮与进度摘要 + 坏档/恢复提示）、`TopBar.tsx`（「保存并返回主菜单」+ 齿轮设置 + 遗物查图鉴）、`MapView.tsx`、`CombatView.tsx`、`CardComponent.tsx`、`RewardView.tsx`、`ShopView.tsx`、`CampfireView.tsx`、`EventView.tsx`、`DeckModal.tsx`、`SettingsModal.tsx`（声音开关 / 护眼减弱动效 / 本地存档目录与战绩数 / 二次确认「放弃本局」 / 内置 Git 入口）、`codex/`（统一荒原赏金档案柜皮肤）、`GitConsoleModal.tsx`（`F9`） |
-| `src/services/` | `saveClient.ts`（Electron IPC 优先 + 浏览器 `localStorage` 双槽 `.bak` 透明降级）、`audioEngine.ts`、`settings.ts`（声音与护眼本地持久化）、`codexProgress.ts`、`gitClient.ts` |
-| `src/styles/` | `wasteland.css`、`themes.css`（统一「荒原赏金档案柜」全局样式 + 设置 / 主菜单 / 自动存档提示与弹窗）、`codex.css`（统一档案柜图鉴皮肤） |
+| `src/components/` | `TitleScreen.tsx`、`TopBar.tsx`、`MapView.tsx`、`CombatView.tsx`（接入 2.5D 沙盘与拖拽/点击/快捷键三重 StS 操作）、`combat/`（`DioramaStageCanvas.tsx`、`ActorHudOverlay.tsx`、`TargetingArrowOverlay.tsx`）、`CardComponent.tsx`、`RewardView.tsx`、`ShopView.tsx`、`CampfireView.tsx`、`EventView.tsx`、`DeckModal.tsx`、`SettingsModal.tsx`（含「快速战斗模式」/ 声音 / 护眼 / 本地存档 / 放弃本局 / 内置 Git 入口）、`codex/`、`GitConsoleModal.tsx`（`F9`） |
+| `src/services/` | `saveClient.ts`、`audioEngine.ts`（新增黄铜弹壳叮当、立牌拍地、护主金色波纹与敌方轻跳音效）、`settings.ts`（含 `fastCombatMode` 本地持久化）、`codexProgress.ts`、`gitClient.ts` |
+| `src/styles/` | `wasteland.css`（含 2.5D 沙盘、零重绘投影 HUD、防重叠飘字与贝塞尔箭链样式）、`themes.css`（统一「荒原赏金档案柜」全局样式）、`codex.css` |
 | `server/git-service.mjs` | 本地 Git 服务（测试版内置，Steam 正式版剥离） |
-| `electron/` | `main.cjs`、`preload.cjs`、`save-service.cjs`（`userData/saves/<accountId>/` 原子写入 `.tmp -> .bak -> .json`、防路径穿越、坏档回退 `.bak`、`run-history.json` 保留 500 条）、`steamworks-bridge.cjs` |
-| `public/assets/art/` | 首批 6 张 Nano Banana 废土风立绘与初始卡画（`.jpg`） |
-| `tests/` | `combat.test.ts`（11）、`shop.test.ts`（2）、`codex.test.ts`（5）、`save.test.ts`（9）、`mapGenerator.test.ts`（1，1000 种子）、`gitService.test.ts`（2） |
+| `electron/` | `main.cjs`、`preload.cjs`、`save-service.cjs`、`steamworks-bridge.cjs` |
+| `public/assets/` | `art/`（首批 6 张 Nano Banana 原画）；`standees/<actorId>.png` 预留透明底 PNG 热替换槽位（放入即自动挤出立体轮廓，零代码修改） |
+| `tests/` | `combat.test.ts`（11）、`shop.test.ts`（2）、`codex.test.ts`（5）、`save.test.ts`（9）、`mapGenerator.test.ts`（1，1000 种子）、`gitService.test.ts`（2）、`stage3d.test.ts`（10） |
 
 ---
 
 ## 三、最近一次验证结果
 - `npm.cmd run typecheck`：通过（0 报错）
-- `npm.cmd test`：**6 个测试文件，30 项用例全部通过**
-- `npm.cmd run build`：通过（`base: './'` + 相对美术路径已验证）
+- `npm.cmd test`：**7 个测试文件，40 项用例全部通过**
+- `npm.cmd run build`：通过（`base: './'` + 相对美术路径与 Three.js 打包已验证）
 - `npm.cmd run dist:win`：已刷新 **`release\win-unpacked\wasteland.exe`**（`release/` 已在 `.gitignore` 中忽略，不会污染 Git）
 
 ---
@@ -49,10 +51,9 @@
 ---
 
 ## 五、下一步核心路线与候选事项
-- **下一里程碑（大更新 `v0.2.0-alpha.1`）**：落地已定案的 **「2.5D 废土立体微缩剧场 / 战损立牌沙盘」**（原生 Three.js + 统一「荒原赏金档案柜」焦土光影 + 立体厚度立牌 + 0ms 瞬时穿透弹孔/爪痕 + 严守《杀戮尖塔》0 阻断极速出牌手感）；
+- 为女枪手、阿拉斯加与 9 名敌人陆续制作透明底 PNG 放入 `public/assets/standees/<actorId>.png` 零代码热替换升级；
 - 确认 [docs/GDD.md](GDD.md) 第五节中的 **3 个边界问题**（手牌/牌库上限、狗未击昏战后是否回满、基础费用）；
-- 按 Rexon 策划扩充正式卡牌、怪物、BOSS、遗物与随机事件，并补充透明立绘与卡画；
-- *(Steam 正式发行版：执行 `npm.cmd run dist:steam` 会剥离前端 `F9` Git 测试面板；存档路径已天然支持 Steam Auto-Cloud 同步 `WinAppDataRoaming/wasteland/saves/` 下 `*.json`；后期接 `steamworks.js` 并替换专属应用图标 `.ico`。)*
+- 按 Rexon 策划扩充正式卡牌、怪物、BOSS、遗物与随机事件。
 
 ## 六、新窗口无缝开场口令（直接复制发送即可）
 ```text

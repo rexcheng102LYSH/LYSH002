@@ -5,6 +5,7 @@ import {
   Volume2,
   VolumeX,
   Sparkles,
+  Zap,
   BookOpen,
   Play,
   Sliders,
@@ -68,6 +69,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   const handleToggleMotion = () => {
     settingsStore.update({ reduceMotion: !settings.reduceMotion });
+    audioEngine.playGearClick();
+  };
+
+  const handleToggleFastCombat = () => {
+    settingsStore.update({ fastCombatMode: !settings.fastCombatMode });
     audioEngine.playGearClick();
   };
 
@@ -154,17 +160,46 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </div>
               </div>
 
+              {/* 快速战斗模式（对标《杀戮尖塔》Fast Mode） */}
+              <div className={`wl-setting-row ${settings.fastCombatMode ? 'is-on' : ''}`}>
+                <div className="wl-setting-row__icon">
+                  <Zap size={20} />
+                </div>
+                <div className="wl-setting-row__text">
+                  <strong>快速战斗模式（敌方极速步进）</strong>
+                  <span>
+                    {settings.fastCombatMode
+                      ? '已开启 · 敌方轻跳压缩至 75ms/敌、胜利收尾 120ms，爽快连战不拖沓'
+                      : '标准极速 · 敌方轻跳 160ms/敌（点击或按键随时瞬跳），玩家出牌恒为 0ms'}
+                  </span>
+                </div>
+                <div className="wl-setting-row__actions">
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={settings.fastCombatMode}
+                    className={`wl-switch ${settings.fastCombatMode ? 'is-checked' : ''}`}
+                    onClick={handleToggleFastCombat}
+                  >
+                    <span className="wl-switch__thumb" />
+                    <span className="wl-switch__label">
+                      {settings.fastCombatMode ? '开' : '关'}
+                    </span>
+                  </button>
+                </div>
+              </div>
+
               {/* 护眼减弱动效 */}
               <div className={`wl-setting-row ${settings.reduceMotion ? 'is-on' : ''}`}>
                 <div className="wl-setting-row__icon">
                   <Sparkles size={20} />
                 </div>
                 <div className="wl-setting-row__text">
-                  <strong>护眼模式（减弱界面动效）</strong>
+                  <strong>护眼模式（减弱界面动效与沙盘微震）</strong>
                   <span>
                     {settings.reduceMotion
-                      ? '已开启 · 减弱弹窗与印章过渡动效，长时间阅读更柔和'
-                      : '默认关闭 · 完整呈现通缉令盖章与界面过渡动效'}
+                      ? '已开启 · 关闭相机微震并柔和弹簧回弹，长时间游玩更舒适'
+                      : '默认关闭 · 完整呈现开枪微震、3D 弹壳与立牌清脆回弹'}
                   </span>
                 </div>
                 <div className="wl-setting-row__actions">
@@ -321,8 +356,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           {/* 4. 底部快捷说明 */}
           <footer className="wl-settings-footer">
             <div className="wl-hotkey-legend">
-              <span><kbd>B</kbd> 打开/关闭废土图鉴</span>
-              <span><kbd>右键</kbd> 战斗中速查卡牌/敌人</span>
+              <span><kbd>1-9/0</kbd> 快速选打手牌</span>
+              <span><kbd>E</kbd> 结束回合</span>
+              <span><kbd>B</kbd> 废土图鉴</span>
+              <span><kbd>右键</kbd> 取消选牌 / 速查立牌图鉴</span>
               <span><kbd>Esc</kbd> 关闭弹窗</span>
               {showGitSection && <span><kbd>F9</kbd> Git 控制台</span>}
             </div>

@@ -7,10 +7,13 @@ interface CardComponentProps {
   card: CardDefinition;
   displayDamage?: number;
   selected?: boolean;
+  dragging?: boolean;
+  shortcutKey?: string;
   disabled?: boolean;
   disabledReason?: string | null;
   compact?: boolean;
   onClick?: () => void;
+  onPointerDown?: (e: React.PointerEvent<HTMLButtonElement>) => void;
   onInspect?: () => void;
 }
 
@@ -31,10 +34,13 @@ export const CardComponent: React.FC<CardComponentProps> = ({
   card,
   displayDamage,
   selected = false,
+  dragging = false,
+  shortcutKey,
   disabled = false,
   disabledReason = null,
   compact = false,
   onClick,
+  onPointerDown,
   onInspect,
 }) => {
   const artUrl = getArtUrl(card.artId);
@@ -65,6 +71,7 @@ export const CardComponent: React.FC<CardComponentProps> = ({
     <button
       type="button"
       onClick={onClick}
+      onPointerDown={onPointerDown}
       onContextMenu={(e) => {
         if (onInspect) {
           e.preventDefault();
@@ -78,12 +85,19 @@ export const CardComponent: React.FC<CardComponentProps> = ({
         `wl-card--${card.type}`,
         RARITY_CLASS[card.rarity],
         selected ? 'wl-card--selected' : '',
+        dragging ? 'wl-card--dragging' : '',
         disabled ? 'wl-card--disabled' : '',
         compact ? 'wl-card--compact' : '',
       ]
         .filter(Boolean)
         .join(' ')}
     >
+      {/* 键盘快捷键角标（战斗手牌区 1-9/0） */}
+      {shortcutKey && !disabled && (
+        <span className="wl-card__hotkey" aria-hidden="true">
+          {shortcutKey}
+        </span>
+      )}
       {/* 左上费用珠 */}
       <div className="wl-card__cost" aria-label={`费用 ${card.cost}`}>
         <span>{card.cost}</span>

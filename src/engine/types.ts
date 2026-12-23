@@ -140,12 +140,72 @@ export interface RelicDefinition {
 }
 
 export type CombatEvent =
-  | { type: 'card_played'; cardName: string; detail: string }
-  | { type: 'enemy_damaged'; enemyUid: string; enemyName: string; damage: number; blocked: number }
-  | { type: 'block_absorb'; target: 'player'; absorbed: number; enemyName: string }
-  | { type: 'dog_damaged'; absorbed: number; damage: number; dogHpAfter: number; enemyName: string }
-  | { type: 'dog_stunned'; absorbed: number; damage: number; overflowNegated: number; enemyName: string }
-  | { type: 'player_damaged'; absorbed: number; damage: number; playerHpAfter: number; enemyName: string }
+  | {
+      type: 'card_played';
+      cardName: string;
+      detail: string;
+      cardId?: string;
+      cardType?: CardType;
+      isBullet?: boolean;
+      isDogAttack?: boolean;
+      blockGain?: number;
+      targetEnemyUid?: string | null;
+    }
+  | {
+      type: 'enemy_damaged';
+      enemyUid: string;
+      enemyName: string;
+      damage: number;
+      blocked: number;
+      cardId?: string;
+      isBullet?: boolean;
+      isDogAttack?: boolean;
+      killed?: boolean;
+      enemyHpAfter?: number;
+      hitIndex?: number;
+    }
+  | {
+      type: 'enemy_action';
+      enemyUid: string;
+      enemyName: string;
+      intentType: EnemyIntent['type'];
+      label: string;
+      blockGain?: number;
+      strengthGain?: number;
+      appliedVulnerable?: number;
+      appliedWeak?: number;
+    }
+  | {
+      type: 'block_absorb';
+      target: 'player';
+      absorbed: number;
+      enemyName: string;
+      enemyUid?: string;
+    }
+  | {
+      type: 'dog_damaged';
+      absorbed: number;
+      damage: number;
+      dogHpAfter: number;
+      enemyName: string;
+      enemyUid?: string;
+    }
+  | {
+      type: 'dog_stunned';
+      absorbed: number;
+      damage: number;
+      overflowNegated: number;
+      enemyName: string;
+      enemyUid?: string;
+    }
+  | {
+      type: 'player_damaged';
+      absorbed: number;
+      damage: number;
+      playerHpAfter: number;
+      enemyName: string;
+      enemyUid?: string;
+    }
   | { type: 'info'; text: string };
 
 export interface CombatEntryMeta {

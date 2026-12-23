@@ -1,5 +1,5 @@
 /**
- * 玩家本地设置（声音 / 护眼减弱动效），持久化到 localStorage。
+ * 玩家本地设置（声音 / 护眼减弱动效 / 快速战斗模式），持久化到 localStorage。
  * Electron 下 localStorage 会保存到 userData，重启后保留。
  */
 import { useSyncExternalStore } from 'react';
@@ -7,6 +7,7 @@ import { useSyncExternalStore } from 'react';
 export interface GameSettings {
   soundEnabled: boolean;
   reduceMotion: boolean;
+  fastCombatMode: boolean;
 }
 
 const STORAGE_KEY = 'wasteland.settings.v1';
@@ -14,6 +15,7 @@ const STORAGE_KEY = 'wasteland.settings.v1';
 const DEFAULT_SETTINGS: GameSettings = {
   soundEnabled: true,
   reduceMotion: false,
+  fastCombatMode: false,
 };
 
 function load(): GameSettings {
@@ -24,6 +26,7 @@ function load(): GameSettings {
     return {
       soundEnabled: parsed.soundEnabled ?? DEFAULT_SETTINGS.soundEnabled,
       reduceMotion: parsed.reduceMotion ?? DEFAULT_SETTINGS.reduceMotion,
+      fastCombatMode: parsed.fastCombatMode ?? DEFAULT_SETTINGS.fastCombatMode,
     };
   } catch {
     return DEFAULT_SETTINGS;

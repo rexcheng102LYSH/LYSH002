@@ -259,10 +259,22 @@ export function playCard(
   // 从手牌移除（先移除，确保抽牌不把自身放回手牌）
   const [playedCard] = state.hand.splice(cardIndex, 1);
 
+  const isDogAttack = Boolean(
+    playedCard.type === 'attack' &&
+      (playedCard.requiresDogAlive ||
+        (playedCard.bonusDamageIfDogAlive && !state.dogStunned && state.dogHp > 0)),
+  );
+
   events.push({
     type: 'card_played',
     cardName: playedCard.name,
     detail: bulletsUsed > 0 ? `消耗 ${bulletsUsed} 发子弹` : '',
+    cardId: playedCard.id,
+    cardType: playedCard.type,
+    isBullet: bulletsUsed > 0,
+    isDogAttack,
+    ...(playedCard.block ? { blockGain: playedCard.block } : {}),
+    targetEnemyUid: targets.length === 1 ? targets[0].uid : null,
   });
 
   // 结算伤害
@@ -283,6 +295,12 @@ export function playCard(
           enemyName: enemy.name,
           damage: hpLoss,
           blocked,
+          cardId: playedCard.id,
+          isBullet: bulletsUsed > 0,
+          isDogAttack,
+          killed: enemy.hp <= 0,
+          enemyHpAfter: enemy.hp,
+          hitIndex: h,
         });
         state.logs.push(
           `【${playedCard.name}】命中 ${enemy.name}，造成 ${hpLoss} 伤害${blocked > 0 ? `（被格挡 ${blocked}）` : ''}。`,
@@ -363,10 +381,13 @@ export function resolveIncomingEnemyHit(
   hitDamage: number,
   enemyName: string,
   events: CombatEvent[],
+  enemyUid?: string,
 ): { dogStunnedThisHit: boolean; overflowNegated: number } {
   if (hitDamage <= 0) {
     return { dogStunnedThisHit: false, overflowNegated: 0 };
   }
+
+  const uidExtra = enemyUid ? { enemyUid } : {};
 
   if (!state.dogStunned && state.dogHp > 0) {
     if (hitDamage <= state.playerBlock) {
@@ -377,6 +398,7 @@ export function resolveIncomingEnemyHit(
         target: 'player',
         absorbed: hitDamage,
         enemyName,
+        ...uidExtra,
       });
       state.logs.push(`${enemyName} 攻击玩家（${hitDamage} 伤害），被格挡完全吸收！`);
       return { dogStunnedThisHit: false, overflowNegated: 0 };
@@ -398,6 +420,7 @@ export function resolveIncomingEnemyHit(
         damage: actualDogDmg,
         overflowNegated: overflow,
         enemyName,
+        ...uidExtra,
       });
       state.logs.push(
         `${enemyName} 突破格挡攻击阿拉斯加！阿拉斯加承受 ${actualDogDmg} 伤害并被【击昏】` +
@@ -413,6 +436,7 @@ export function resolveIncomingEnemyHit(
       damage: remaining,
       dogHpAfter: state.dogHp,
       enemyName,
+      ...uidExtra,
     });
     state.logs.push(
       `${enemyName} 攻击阿拉斯加（${hitDamage} 伤害${absorbed > 0 ? `，格挡替狗抵消 ${absorbed}` : ''}），阿拉斯加受到 ${remaining} 伤害（剩余 ${state.dogHp}/${state.dogMaxHp}）。`,
@@ -432,6 +456,7 @@ export function resolveIncomingEnemyHit(
     damage: hpDamage,
     playerHpAfter: state.playerHp,
     enemyName,
+    ...uidExtra,
   });
   state.logs.push(
     `${enemyName} 攻击女枪手（${hitDamage} 伤害${absorbed > 0 ? `，格挡 ${absorbed}` : ''}），女枪手失去 ${hpDamage} 生命（剩余 ${state.playerHp}/${state.playerMaxHp}）。`,
@@ -475,6 +500,18 @@ export function endPlayerTurn(
     enemy.block = 0;
     const intent = enemy.intent;
 
+    events.push({
+      type: 'enemy_action',
+      enemyUid: enemy.uid,
+      enemyName: enemy.name,
+      intentType: intent.type,
+      label: intent.label,
+      ...(intent.block ? { blockGain: intent.block } : {}),
+      ...(intent.strengthGain ? { strengthGain: intent.strengthGain } : {}),
+      ...(intent.applyVulnerable ? { appliedVulnerable: intent.applyVulnerable } : {}),
+      ...(intent.applyWeak ? { appliedWeak: intent.applyWeak } : {}),
+    });
+
     if (intent.block) {
       enemy.block += intent.block;
       state.logs.push(`${enemy.name} 使用【${intent.label}】获得 ${intent.block} 点格挡。`);
@@ -497,7 +534,7 @@ export function endPlayerTurn(
       for (let h = 0; h < hits; h++) {
         if (state.playerHp <= 0) break;
         const dmg = previewEnemyHitDamage(state, enemy, intent.damage);
-        const res = resolveIncomingEnemyHit(state, dmg, enemy.name, events);
+        const res = resolveIncomingEnemyHit(state, dmg, enemy.name, events, enemy.uid);
         if (res.dogStunnedThisHit) dogStunEvents++;
         overflowNegated += res.overflowNegated;
       }

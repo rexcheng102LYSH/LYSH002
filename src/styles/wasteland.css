@@ -2494,3 +2494,448 @@ button:disabled {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
+
+/* ==========================================================================
+   2.5D 废土立体微缩剧场 / 战损立牌沙盘 & StS 极速交互样式
+   ========================================================================== */
+.wl-combat-stage--3d {
+  padding: 0;
+  background: radial-gradient(ellipse at 50% 45%, #2b1a10 0%, #160e09 75%, #0e0906 100%);
+}
+
+.wl-diorama-wrap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.wl-diorama-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+.wl-diorama-canvas.is-enemy-hover {
+  cursor: crosshair;
+}
+
+.wl-diorama-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: rgba(18, 12, 8, 0.88);
+  color: #fde68a;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* 顶部遭遇标签 & 右下微型战报（零遮挡立牌） */
+.wl-combat-banner--3d {
+  position: absolute;
+  top: 12px;
+  left: 16px;
+  right: 16px;
+  z-index: 8;
+  pointer-events: none;
+}
+
+.wl-combat-banner__left,
+.wl-combat-banner__right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wl-encounter-title-chip {
+  padding: 4px 11px;
+  border-radius: 6px;
+  background: rgba(20, 13, 9, 0.72);
+  border: 1px solid rgba(183, 134, 68, 0.35);
+  color: #f3dfbe;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  backdrop-filter: blur(4px);
+}
+
+.wl-fast-mode-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(234, 179, 8, 0.18);
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  color: #fde047;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.wl-combat-log--3d {
+  position: absolute;
+  left: 14px;
+  bottom: 10px;
+  z-index: 7;
+  max-width: 410px;
+  pointer-events: none;
+  background: rgba(16, 11, 8, 0.68);
+  border-color: rgba(183, 134, 68, 0.28);
+  backdrop-filter: blur(4px);
+}
+
+/* 零 React 帧重绘 3D-to-2D 锚点投影 HUD */
+.wl-hud-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.wl-proj-plate {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  will-change: transform;
+  transition: opacity 0.16s ease;
+}
+
+.wl-proj-plate--foot {
+  width: 176px;
+  margin-left: -88px;
+  margin-top: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(31, 21, 14, 0.9) 0%, rgba(16, 10, 7, 0.92) 100%);
+  border: 1.5px solid rgba(183, 134, 68, 0.58);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 224, 172, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.wl-proj-plate--dog {
+  width: 162px;
+  margin-left: -81px;
+  border-color: rgba(245, 158, 11, 0.65);
+}
+
+.wl-proj-plate--dog.is-stunned {
+  border-color: rgba(163, 163, 163, 0.5);
+  filter: grayscale(0.75);
+  opacity: 0.85;
+}
+
+.wl-proj-plate--enemy {
+  pointer-events: auto;
+  cursor: pointer;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease, opacity 0.18s ease;
+}
+
+.wl-proj-plate--enemy.is-targeted {
+  border-color: #fbbf24;
+  box-shadow: 0 0 0 1.5px rgba(251, 191, 36, 0.45), 0 8px 20px rgba(0, 0, 0, 0.72);
+}
+
+.wl-proj-plate--enemy.is-hovered {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.55), 0 8px 22px rgba(0, 0, 0, 0.75);
+}
+
+.wl-proj-plate--enemy.is-dead,
+.wl-proj-plate--head.is-dead {
+  pointer-events: none;
+  opacity: 0.36 !important;
+  filter: grayscale(0.95);
+}
+
+.wl-proj-plate--head {
+  width: 168px;
+  margin-left: -84px;
+  margin-top: -32px;
+  display: flex;
+  justify-content: center;
+}
+
+.wl-proj-plate--head.is-aimed .wl-intent-pill--3d {
+  border-color: #fde047;
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.55);
+}
+
+.wl-intent-pill--3d {
+  padding: 3px 10px;
+  font-size: 12.5px;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.65);
+}
+
+.wl-intent-pill--3d.is-attack {
+  background: rgba(127, 29, 29, 0.9);
+  border-color: rgba(248, 113, 113, 0.85);
+  color: #fff1f2;
+}
+
+.wl-intent-pill--3d.is-utility {
+  background: rgba(30, 58, 78, 0.9);
+  border-color: rgba(125, 211, 252, 0.7);
+  color: #e0f2fe;
+}
+
+.wl-proj-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11.5px;
+  color: #f6e4c6;
+}
+
+.wl-proj-title-row strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wl-proj-block-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(14, 116, 144, 0.92);
+  border: 1px solid #7dd3fc;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.wl-proj-block-pill--enemy {
+  background: rgba(51, 65, 85, 0.92);
+  border-color: #94a3b8;
+}
+
+.wl-proj-dog-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(234, 88, 12, 0.85);
+  color: #fff7ed;
+  font-size: 10px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.wl-proj-dog-badge.is-stunned {
+  background: rgba(82, 82, 82, 0.85);
+  color: #fca5a5;
+}
+
+.wl-hp-bar--proj {
+  height: 16px;
+  border-radius: 5px;
+}
+
+.wl-hp-bar--proj .wl-hp-bar__text {
+  font-size: 10.5px;
+}
+
+.wl-proj-ammo-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #fcd34d;
+}
+
+.wl-proj-micro-hint {
+  font-size: 9.8px;
+  color: #d6b696;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wl-proj-forecast {
+  font-size: 10px;
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.14);
+  border-left: 2px solid #f59e0b;
+  padding: 2px 5px;
+  border-radius: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wl-status-row--compact {
+  gap: 3px;
+}
+
+.wl-status-row--compact .wl-status-chip {
+  font-size: 9.5px;
+  padding: 1px 5px;
+}
+
+/* 自动错位防重叠浮空伤害飘字 */
+.wl-proj-popup-anchor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 12;
+  will-change: transform;
+}
+
+@keyframes wlDmgPopupRise {
+  0% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--pop-ox, 0px)), calc(var(--pop-oy, 0px) + 8px)) scale(0.76);
+  }
+  16% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--pop-ox, 0px)), calc(var(--pop-oy, 0px) - 8px)) scale(1.12);
+  }
+  32% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--pop-ox, 0px)), calc(var(--pop-oy, 0px) - 16px)) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--pop-ox, 0px)), calc(var(--pop-oy, 0px) - 54px)) scale(0.95);
+  }
+}
+
+.wl-dmg-popup {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: wlDmgPopupRise 0.82s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  text-shadow: 0 2px 0 #140b06, 0 4px 12px rgba(0, 0, 0, 0.9);
+}
+
+.wl-dmg-popup__main {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  color: #fff3d6;
+}
+
+.wl-dmg-popup__sub {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(18, 11, 7, 0.84);
+  color: #fde68a;
+  margin-top: -2px;
+}
+
+.wl-dmg-popup.is-critical .wl-dmg-popup__main {
+  font-size: 32px;
+}
+
+.wl-dmg-popup--bullet .wl-dmg-popup__main {
+  color: #fde047;
+  text-shadow: 0 2px 0 #7c2d12, 0 0 18px rgba(245, 158, 11, 0.85);
+}
+
+.wl-dmg-popup--dog_attack .wl-dmg-popup__main {
+  color: #fb923c;
+  text-shadow: 0 2px 0 #431407, 0 0 14px rgba(239, 68, 68, 0.72);
+}
+
+.wl-dmg-popup--block .wl-dmg-popup__main {
+  font-size: 18px;
+  color: #7dd3fc;
+}
+
+.wl-dmg-popup--enemy_hit .wl-dmg-popup__main {
+  color: #f87171;
+}
+
+.wl-dmg-popup--guard_overflow {
+  animation-duration: 1.22s;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(146, 64, 14, 0.94), rgba(69, 26, 3, 0.95));
+  border: 1.5px solid #fde047;
+  box-shadow: 0 6px 20px rgba(245, 158, 11, 0.55);
+}
+
+.wl-dmg-popup--guard_overflow .wl-dmg-popup__main {
+  font-size: 18px;
+  color: #fef08a;
+}
+
+.wl-dmg-popup--buff .wl-dmg-popup__main {
+  font-size: 16px;
+  color: #86efac;
+}
+
+.wl-dmg-popup--debuff .wl-dmg-popup__main {
+  font-size: 16px;
+  color: #e9d5ff;
+}
+
+/* StS 分段红色贝塞尔瞄准箭链层 */
+.wl-targeting-arrow-svg {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 45;
+}
+
+/* 手牌槽位、拖拽态与数字键角标 */
+.wl-hand-card-slot {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.wl-card--dragging {
+  opacity: 0.48;
+  transform: translateY(-20px) scale(0.95) !important;
+  border-color: #fde047 !important;
+}
+
+.wl-card__hotkey {
+  position: absolute;
+  bottom: 4px;
+  right: 5px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgba(15, 10, 7, 0.88);
+  border: 1px solid rgba(201, 151, 76, 0.55);
+  color: #f3d299;
+  font-family: Consolas, monospace;
+  font-size: 10px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  z-index: 5;
+  pointer-events: none;
+}

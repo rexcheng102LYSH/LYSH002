@@ -1,244 +1,483 @@
-import React, { useEffect, useRef, useState } from 'react';
-import {
-  Shield,
-  Swords,
-  Crosshair,
-  Dog,
-  Skull,
-  Sparkles,
-  Flame,
-  SkipForward,
-  AlertTriangle,
-} from 'lucide-react';
-import { getArtUrl } from '../data/artManifest';
+/**
+ * 《wasteland》2.5D 战损立牌沙盘战斗主视图（CombatView）
+ *
+ * 严格贯彻《杀戮尖塔》极速手感铁律：
+ * - 玩家回合 0ms 瞬时出牌、绝不锁输入，支持 1 秒连拍多张牌；
+ * - 三重高效操作兼容：拖拽出牌（带分段红色贝塞尔箭链）+ 点击出牌 + 键盘快捷键（1-9/0 选打、右键/Esc 取消、E 结束回合）；
+ * - 敌方回合极速轻跳步进（默认 160ms/敌，快速模式 75ms/敌），点击或按键可瞬跳；
+ * - 零 React 帧重绘 3D-to-2D 锚点投影 HUD + 自动错位防重叠伤害飘字；
+ * - 完整保留右键 3D 敌方立牌或血条直达【废土图鉴】。
+ */
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Skull, Flame, SkipForward, AlertTriangle, Zap } from 'lucide-react';
 import { GAME_CONSTANTS } from '../data/constants';
-import {
-  getCardPlayability,
-  previewCardDamage,
-  previewEnemyHitDamage,
-} from '../engine/combatEngine';
+import { getCardPlayability, previewCardDamage } from '../engine/combatEngine';
 import type { CardInstance, CombatState, EnemyInstance } from '../engine/types';
-import { audioEngine } from '../services/audioEngine';
+import { useSettings } from '../services/settings';
+import type {
+  DioramaStageController,
+  ProjectedActorAnchor,
+  StagePopupSignal,
+} from '../stage3d/DioramaStageController';
 import { CardComponent } from './CardComponent';
 import { DeckModal } from './DeckModal';
+import { ActorHudOverlay, type ActorHudOverlayHandle } from './combat/ActorHudOverlay';
+import { DioramaStageCanvas } from './combat/DioramaStageCanvas';
+import {
+  TargetingArrowOverlay,
+  type TargetingArrowState,
+} from './combat/TargetingArrowOverlay';
 
 interface CombatViewProps {
   combat: CombatState;
+  hotkeysBlocked?: boolean;
   onPlayCard: (cardUid: string, targetEnemyUid: string | null) => void;
   onEndTurn: () => void;
   onInspectCard?: (cardId: string) => void;
   onInspectEnemy?: (templateId: string) => void;
 }
 
-interface DustParticle {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  r: number;
-  alpha: number;
-  color: string;
-  life?: number;
+interface ActiveDragState {
+  card: CardInstance;
+  startX: number;
+  startY: number;
+  originX: number;
+  originY: number;
+  dragging: boolean;
 }
+
+const DRAG_THRESHOLD_PX = 8;
 
 export const CombatView: React.FC<CombatViewProps> = ({
   combat,
+  hotkeysBlocked = false,
   onPlayCard,
   onEndTurn,
   onInspectCard,
   onInspectEnemy,
 }) => {
+  const settings = useSettings();
+
   const [selectedCardUid, setSelectedCardUid] = useState<string | null>(null);
   const [selectedTargetUid, setSelectedTargetUid] = useState<string | null>(null);
+  const [hoveredEnemyUid, setHoveredEnemyUid] = useState<string | null>(null);
+  const [draggingCardUid, setDraggingCardUid] = useState<string | null>(null);
+  const [arrowState, setArrowState] = useState<TargetingArrowState | null>(null);
   const [inspectPile, setInspectPile] = useState<'draw' | 'discard' | 'exhaust' | null>(null);
-  const [shakeClass, setShakeClass] = useState<string>('');
   const [flashBanner, setFlashBanner] = useState<string | null>(null);
 
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const burstRef = useRef<DustParticle[]>([]);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const dockRef = useRef<HTMLDivElement | null>(null);
+  const controllerRef = useRef<DioramaStageController | null>(null);
+  const hudRef = useRef<ActorHudOverlayHandle | null>(null);
+  const cardBtnRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+
+  const dragRef = useRef<ActiveDragState | null>(null);
+  const suppressClickRef = useRef(false);
+  const pointerPosRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
 
   const livingEnemies = combat.enemies.filter((e) => e.hp > 0);
   const activeTarget: EnemyInstance | undefined =
-    livingEnemies.find((e) => e.uid === selectedTargetUid) ?? livingEnemies[0];
+    livingEnemies.find((e) => e.uid === hoveredEnemyUid) ??
+    livingEnemies.find((e) => e.uid === selectedTargetUid) ??
+    livingEnemies[0];
 
-  // 实时废土沙尘与枪焰粒子 Canvas 层
+  const selectedCard = selectedCardUid
+    ? combat.hand.find((c) => c.uid === selectedCardUid) ?? null
+    : null;
+  const draggingCard = draggingCardUid
+    ? combat.hand.find((c) => c.uid === draggingCardUid) ?? null
+    : null;
+  const aimingCard = draggingCard ?? selectedCard;
+  const aimingActive = Boolean(aimingCard);
+
+  // 若选中牌已离开手牌，自动清理选中态与箭链
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    let animId = 0;
-    const dust: DustParticle[] = Array.from({ length: 42 }, () => ({
-      x: Math.random() * 1400,
-      y: Math.random() * 520,
-      vx: 0.35 + Math.random() * 1.1,
-      vy: -0.15 + Math.random() * 0.3,
-      r: 1 + Math.random() * 2.2,
-      alpha: 0.12 + Math.random() * 0.25,
-      color: Math.random() > 0.7 ? '#f59e0b' : '#d6b48a',
-    }));
-
-    const resize = () => {
-      canvas.width = canvas.clientWidth || 1200;
-      canvas.height = canvas.clientHeight || 480;
-    };
-    resize();
-    window.addEventListener('resize', resize);
-
-    const loop = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      for (const p of dust) {
-        p.x += p.vx;
-        p.y += p.vy;
-        if (p.x > canvas.width + 10) p.x = -10;
-        if (p.y < -10) p.y = canvas.height + 10;
-        if (p.y > canvas.height + 10) p.y = -10;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = p.color;
-        ctx.globalAlpha = p.alpha;
-        ctx.fill();
+    if (selectedCardUid && !combat.hand.some((c) => c.uid === selectedCardUid)) {
+      setSelectedCardUid(null);
+      if (!dragRef.current?.dragging) {
+        setArrowState(null);
       }
-
-      // 爆发火花（开枪焰火 / 狗扑击 / 受击火星）
-      const bursts = burstRef.current;
-      for (let i = bursts.length - 1; i >= 0; i--) {
-        const b = bursts[i];
-        b.x += b.vx;
-        b.y += b.vy;
-        b.vx *= 0.94;
-        b.vy *= 0.94;
-        b.life = (b.life ?? 24) - 1;
-        if (b.life <= 0) {
-          bursts.splice(i, 1);
-          continue;
-        }
-        ctx.beginPath();
-        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-        ctx.fillStyle = b.color;
-        ctx.globalAlpha = Math.max(0, (b.life / 24) * b.alpha);
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-      animId = requestAnimationFrame(loop);
-    };
-    animId = requestAnimationFrame(loop);
-
-    return () => {
-      cancelAnimationFrame(animId);
-      window.removeEventListener('resize', resize);
-    };
-  }, []);
-
-  const spawnBurst = (xRatio: number, yRatio: number, color: string, count = 24) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const cx = canvas.width * xRatio;
-    const cy = canvas.height * yRatio;
-    for (let i = 0; i < count; i++) {
-      const angle = Math.random() * Math.PI * 2;
-      const speed = 2 + Math.random() * 8;
-      burstRef.current.push({
-        x: cx,
-        y: cy,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed,
-        r: 1.5 + Math.random() * 3.5,
-        alpha: 0.95,
-        color,
-        life: 18 + Math.floor(Math.random() * 14),
-      });
     }
-  };
+  }, [combat.hand, selectedCardUid]);
 
-  // 根据最近战斗事件触发击昏提示与震屏反馈
+  // 阿拉斯加【击昏】高亮横幅（非阻塞，2.2s 自动淡出）
   useEffect(() => {
     if (combat.lastEvents.length === 0) return;
     const stunEv = combat.lastEvents.find((e) => e.type === 'dog_stunned');
-    const dmgPlayerEv = combat.lastEvents.find((e) => e.type === 'player_damaged' && e.damage > 0);
-    const dmgDogEv = combat.lastEvents.find((e) => e.type === 'dog_damaged');
-
     if (stunEv && stunEv.type === 'dog_stunned') {
       setFlashBanner(
         `阿拉斯加被【击昏】！${
           stunEv.overflowNegated > 0
             ? `替主人完美挡下 ${stunEv.overflowNegated} 点溢出伤害！`
-            : '战后将恢复至满血！'
+            : '战后将自动恢复满血！'
         }`,
       );
-      setShakeClass('wl-stage--shake-heavy');
-      spawnBurst(0.32, 0.58, '#ef4444', 32);
-    } else if (dmgPlayerEv) {
-      setShakeClass('wl-stage--shake');
-      spawnBurst(0.18, 0.5, '#ef4444', 20);
-    } else if (dmgDogEv) {
-      setShakeClass('wl-stage--shake');
-      spawnBurst(0.32, 0.58, '#f59e0b', 18);
+      const timer = window.setTimeout(() => setFlashBanner(null), 2300);
+      return () => window.clearTimeout(timer);
     }
-
-    const t1 = setTimeout(() => setShakeClass(''), 380);
-    const t2 = setTimeout(() => setFlashBanner(null), 2600);
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-    };
   }, [combat.lastEvents]);
 
-  const executeCardPlay = (card: CardInstance, enemyUid: string | null) => {
-    if (card.bulletCost) {
-      audioEngine.playGunshot();
-      spawnBurst(0.68, 0.45, '#fbbf24', 38);
-      setShakeClass('wl-stage--shake-heavy');
-      setTimeout(() => setShakeClass(''), 260);
-    } else if (card.requiresDogAlive && card.type === 'attack') {
-      audioEngine.playHoundBite();
-      spawnBurst(0.66, 0.52, '#f97316', 24);
-    } else if (card.type === 'attack') {
-      audioEngine.playMeleeHit();
-      spawnBurst(0.66, 0.48, '#e5e7eb', 16);
-    } else {
-      audioEngine.playBlock();
-      spawnBurst(0.24, 0.5, '#38bdf8', 18);
+  const cancelTargeting = useCallback(() => {
+    setSelectedCardUid(null);
+    setDraggingCardUid(null);
+    setArrowState(null);
+    dragRef.current = null;
+  }, []);
+
+  /**
+   * 0ms 瞬时出牌入口：绝不加锁、绝不阻塞！
+   * 若敌方回合最后几十毫秒仍有未播完的轻跳，先瞬结再立即出牌。
+   */
+  const fireCardImmediate = useCallback(
+    (card: CardInstance, targetUid: string | null) => {
+      if (combat.phase !== 'player') return;
+      const check = getCardPlayability(combat, card);
+      if (!check.playable) return;
+
+      controllerRef.current?.flushPendingSteps();
+      cancelTargeting();
+      onPlayCard(card.uid, targetUid);
+    },
+    [combat, cancelTargeting, onPlayCard],
+  );
+
+  const triggerEndTurn = useCallback(() => {
+    if (combat.phase !== 'player') return;
+    controllerRef.current?.flushPendingSteps();
+    cancelTargeting();
+    onEndTurn();
+  }, [combat.phase, cancelTargeting, onEndTurn]);
+
+  // 辅助：获取某张手牌在屏幕中的顶部中心点（贝塞尔箭链起点）
+  const getCardOriginPoint = useCallback((cardUid: string): { x: number; y: number } => {
+    const btn = cardBtnRefs.current.get(cardUid);
+    if (btn) {
+      const rect = btn.getBoundingClientRect();
+      return { x: rect.left + rect.width * 0.5, y: rect.top + 14 };
+    }
+    return { x: window.innerWidth * 0.5, y: window.innerHeight - 160 };
+  }, []);
+
+  // 点击选牌进入瞄准态时，实时让红色贝塞尔箭链跟随鼠标指针
+  useEffect(() => {
+    if (!selectedCard || draggingCardUid) return;
+
+    const updateAimArrow = (clientX: number, clientY: number) => {
+      pointerPosRef.current = { x: clientX, y: clientY };
+      const origin = getCardOriginPoint(selectedCard.uid);
+      const ctrl = controllerRef.current;
+      const picked = ctrl?.pickEnemyAtClientPoint(clientX, clientY) ?? null;
+
+      let endX = clientX;
+      let endY = clientY;
+      let locked = false;
+
+      if (picked?.enemyUid && ctrl && stageRef.current) {
+        const center = ctrl.getActorScreenCenter(picked.enemyUid);
+        if (center) {
+          const stageRect = stageRef.current.getBoundingClientRect();
+          endX = stageRect.left + center.x;
+          endY = stageRect.top + center.y;
+          locked = true;
+        }
+      }
+
+      setArrowState({
+        startX: origin.x,
+        startY: origin.y,
+        endX,
+        endY,
+        locked,
+        mode: selectedCard.target === 'single_enemy' ? 'attack' : 'self',
+      });
+    };
+
+    const onMove = (e: PointerEvent) => updateAimArrow(e.clientX, e.clientY);
+    const onContext = (e: MouseEvent) => {
+      e.preventDefault();
+      cancelTargeting();
+    };
+
+    // 初始先指向当前鼠标位置或默认目标中心
+    if (pointerPosRef.current.x > 0 || pointerPosRef.current.y > 0) {
+      updateAimArrow(pointerPosRef.current.x, pointerPosRef.current.y);
+    } else if (activeTarget && controllerRef.current && stageRef.current) {
+      const center = controllerRef.current.getActorScreenCenter(activeTarget.uid);
+      const stageRect = stageRef.current.getBoundingClientRect();
+      if (center) {
+        updateAimArrow(stageRect.left + center.x, stageRect.top + center.y);
+      }
     }
 
-    setSelectedCardUid(null);
-    onPlayCard(card.uid, enemyUid);
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('contextmenu', onContext);
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('contextmenu', onContext);
+    };
+  }, [selectedCard, draggingCardUid, activeTarget, getCardOriginPoint, cancelTargeting]);
+
+  // 拖拽出牌（PointerDown -> Move > 8px -> Raycaster 锁敌 / 越线释放）
+  const handleCardPointerDown = (
+    card: CardInstance,
+    e: React.PointerEvent<HTMLButtonElement>,
+  ) => {
+    if (e.button !== 0) return;
+    if (combat.phase !== 'player') return;
+    const check = getCardPlayability(combat, card);
+    if (!check.playable) return;
+
+    controllerRef.current?.flushPendingSteps();
+
+    const origin = getCardOriginPoint(card.uid);
+    dragRef.current = {
+      card,
+      startX: e.clientX,
+      startY: e.clientY,
+      originX: origin.x,
+      originY: origin.y,
+      dragging: false,
+    };
+
+    const onMove = (ev: PointerEvent) => {
+      const draft = dragRef.current;
+      if (!draft) return;
+      pointerPosRef.current = { x: ev.clientX, y: ev.clientY };
+
+      const dist = Math.hypot(ev.clientX - draft.startX, ev.clientY - draft.startY);
+      if (!draft.dragging && dist >= DRAG_THRESHOLD_PX) {
+        draft.dragging = true;
+        setDraggingCardUid(draft.card.uid);
+        setSelectedCardUid(null);
+      }
+
+      if (!draft.dragging) return;
+
+      const ctrl = controllerRef.current;
+      const isSingleEnemy = draft.card.target === 'single_enemy';
+
+      if (isSingleEnemy) {
+        const hovered = ctrl?.handlePointerMove(ev.clientX, ev.clientY) ?? null;
+        let endX = ev.clientX;
+        let endY = ev.clientY;
+        let locked = false;
+
+        if (hovered && ctrl && stageRef.current) {
+          const center = ctrl.getActorScreenCenter(hovered);
+          if (center) {
+            const stageRect = stageRef.current.getBoundingClientRect();
+            endX = stageRect.left + center.x;
+            endY = stageRect.top + center.y;
+            locked = true;
+          }
+        }
+
+        setArrowState({
+          startX: draft.originX,
+          startY: draft.originY,
+          endX,
+          endY,
+          locked,
+          mode: 'attack',
+        });
+      } else {
+        const dockTop = dockRef.current?.getBoundingClientRect().top ?? window.innerHeight - 250;
+        const readyToCast = ev.clientY < dockTop - 16;
+        setArrowState({
+          startX: draft.originX,
+          startY: draft.originY,
+          endX: ev.clientX,
+          endY: ev.clientY,
+          locked: readyToCast,
+          mode: 'self',
+        });
+      }
+    };
+
+    const cleanup = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onCancel);
+      window.removeEventListener('contextmenu', onRightCancel);
+    };
+
+    const onRightCancel = (ev: MouseEvent) => {
+      if (dragRef.current?.dragging) {
+        ev.preventDefault();
+        suppressClickRef.current = true;
+        cleanup();
+        cancelTargeting();
+      }
+    };
+
+    const onCancel = () => {
+      cleanup();
+      cancelTargeting();
+    };
+
+    const onUp = (ev: PointerEvent) => {
+      const draft = dragRef.current;
+      cleanup();
+      dragRef.current = null;
+      if (!draft) return;
+
+      if (!draft.dragging) {
+        // 未达到拖拽阈值，交由 onClick 执行极速点击出牌
+        return;
+      }
+
+      suppressClickRef.current = true;
+      window.setTimeout(() => {
+        suppressClickRef.current = false;
+      }, 0);
+
+      if (draft.card.target === 'single_enemy') {
+        const picked = controllerRef.current?.pickEnemyAtClientPoint(ev.clientX, ev.clientY);
+        if (picked?.enemyUid) {
+          setSelectedTargetUid(picked.enemyUid);
+          fireCardImmediate(draft.card, picked.enemyUid);
+        } else {
+          cancelTargeting();
+        }
+      } else {
+        const dockTop = dockRef.current?.getBoundingClientRect().top ?? window.innerHeight - 250;
+        if (ev.clientY < dockTop - 16) {
+          fireCardImmediate(draft.card, null);
+        } else {
+          cancelTargeting();
+        }
+      }
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onCancel);
+    window.addEventListener('contextmenu', onRightCancel);
   };
 
+  // 点击手牌（极速 StS 规则：单敌直打 / 多敌选牌后点敌或双击直打）
   const handleCardClick = (card: CardInstance) => {
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false;
+      return;
+    }
     const check = getCardPlayability(combat, card);
     if (!check.playable) return;
 
     if (card.target === 'single_enemy') {
-      // 如果仅剩 1 名存活敌人，点击卡牌直接顺滑打出；若多名敌人则可先选目标或再次点击打出
       if (livingEnemies.length === 1) {
-        executeCardPlay(card, livingEnemies[0].uid);
+        fireCardImmediate(card, livingEnemies[0].uid);
       } else if (selectedCardUid === card.uid && activeTarget) {
-        executeCardPlay(card, activeTarget.uid);
+        fireCardImmediate(card, activeTarget.uid);
       } else {
         setSelectedCardUid(card.uid);
       }
       return;
     }
 
-    executeCardPlay(card, null);
+    fireCardImmediate(card, null);
   };
 
-  const handleEnemyClick = (enemy: EnemyInstance) => {
-    if (enemy.hp <= 0) return;
-    setSelectedTargetUid(enemy.uid);
-    if (selectedCardUid) {
-      const card = combat.hand.find((c) => c.uid === selectedCardUid);
-      if (card && card.target === 'single_enemy') {
-        executeCardPlay(card, enemy.uid);
+  // 点击 3D 敌方立牌或投影血条牌
+  const handleEnemyClick = useCallback(
+    (enemyUid: string) => {
+      const target = combat.enemies.find((e) => e.uid === enemyUid && e.hp > 0);
+      if (!target) return;
+      setSelectedTargetUid(target.uid);
+      if (selectedCardUid) {
+        const card = combat.hand.find((c) => c.uid === selectedCardUid);
+        if (card && card.target === 'single_enemy') {
+          fireCardImmediate(card, target.uid);
+        }
       }
-    }
-  };
+    },
+    [combat.enemies, combat.hand, selectedCardUid, fireCardImmediate],
+  );
 
-  const heroArt = getArtUrl('hero_gunslinger');
-  const dogArt = getArtUrl('companion_alaskan');
+  // StS 键盘快捷键：1-9/0 选打手牌、Tab 切换锁定目标、Esc 取消、E 结束回合
+  useEffect(() => {
+    if (hotkeysBlocked || inspectPile !== null) return;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+      // 敌方回合快速步进期间按任意有效键立即瞬结
+      if (controllerRef.current?.hasPendingSteps()) {
+        controllerRef.current.flushPendingSteps();
+      }
+
+      if (e.key === 'Escape') {
+        if (selectedCardUid || draggingCardUid) {
+          e.preventDefault();
+          cancelTargeting();
+        }
+        return;
+      }
+
+      if (e.key === 'e' || e.key === 'E') {
+        e.preventDefault();
+        triggerEndTurn();
+        return;
+      }
+
+      if (e.key === 'Tab' && livingEnemies.length > 1) {
+        e.preventDefault();
+        const curIdx = livingEnemies.findIndex((en) => en.uid === activeTarget?.uid);
+        const nextEnemy = livingEnemies[(curIdx + 1) % livingEnemies.length];
+        if (nextEnemy) setSelectedTargetUid(nextEnemy.uid);
+        return;
+      }
+
+      // 1..9 -> 索引 0..8；0 -> 索引 9
+      if (e.key >= '0' && e.key <= '9') {
+        const idx = e.key === '0' ? 9 : Number(e.key) - 1;
+        const card = combat.hand[idx];
+        if (!card) return;
+        e.preventDefault();
+
+        const check = getCardPlayability(combat, card);
+        if (!check.playable) return;
+
+        if (card.target === 'single_enemy') {
+          if (livingEnemies.length === 1) {
+            fireCardImmediate(card, livingEnemies[0].uid);
+          } else if (selectedCardUid === card.uid && activeTarget) {
+            fireCardImmediate(card, activeTarget.uid);
+          } else {
+            setSelectedCardUid(card.uid);
+          }
+        } else {
+          fireCardImmediate(card, null);
+        }
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [
+    hotkeysBlocked,
+    inspectPile,
+    combat,
+    livingEnemies,
+    activeTarget,
+    selectedCardUid,
+    draggingCardUid,
+    cancelTargeting,
+    fireCardImmediate,
+    triggerEndTurn,
+  ]);
+
+  const handleProjectedAnchors = useCallback((anchors: Map<string, ProjectedActorAnchor>) => {
+    hudRef.current?.syncAnchors(anchors);
+  }, []);
+
+  const handleSpawnPopup = useCallback((signal: StagePopupSignal) => {
+    hudRef.current?.spawnPopup(signal);
+  }, []);
+
   const tierBadge =
     combat.encounterTier === 'weak'
       ? '弱怪池 · 1次卡牌奖励'
@@ -250,19 +489,55 @@ export const CombatView: React.FC<CombatViewProps> = ({
 
   return (
     <div className="wl-combat-root">
-      {/* 战场主舞台 */}
-      <div className={`wl-combat-stage ${shakeClass}`}>
-        <canvas ref={canvasRef} className="wl-vfx-canvas" />
+      {/* 2.5D 废土立体微缩剧场 / 战损立牌沙盘 */}
+      <div ref={stageRef} className="wl-combat-stage wl-combat-stage--3d">
+        <DioramaStageCanvas
+          combat={combat}
+          selectedTargetUid={activeTarget?.uid ?? null}
+          hoveredEnemyUid={hoveredEnemyUid}
+          aimingActive={aimingActive}
+          fastCombatMode={settings.fastCombatMode}
+          reduceMotion={settings.reduceMotion}
+          controllerRef={controllerRef}
+          onProjectedAnchors={handleProjectedAnchors}
+          onSpawnPopup={handleSpawnPopup}
+          onHoverEnemyChange={setHoveredEnemyUid}
+          onEnemyClick={handleEnemyClick}
+          onEnemyRightClick={(templateId) => onInspectEnemy?.(templateId)}
+          onStageEmptyClick={cancelTargeting}
+        />
 
-        {/* 顶部遭遇战横幅 */}
-        <div className="wl-combat-banner">
-          <span className={`wl-tier-pill wl-tier-pill--${combat.encounterTier}`}>
-            {tierBadge}
-          </span>
-          <span className="wl-turn-chip">第 {combat.turn} 回合</span>
+        {/* 零 React 帧重绘 3D-to-2D 锚点投影 HUD + 错位伤害飘字 */}
+        <ActorHudOverlay
+          ref={hudRef}
+          combat={combat}
+          selectedTargetUid={activeTarget?.uid ?? null}
+          hoveredEnemyUid={hoveredEnemyUid}
+          aimingActive={aimingActive}
+          onSelectEnemy={handleEnemyClick}
+          onInspectEnemy={onInspectEnemy}
+        />
+
+        {/* 顶部遭遇战轻量标签栏 */}
+        <div className="wl-combat-banner wl-combat-banner--3d">
+          <div className="wl-combat-banner__left">
+            <span className={`wl-tier-pill wl-tier-pill--${combat.encounterTier}`}>
+              {tierBadge}
+            </span>
+            <span className="wl-encounter-title-chip">{combat.encounterName}</span>
+          </div>
+          <div className="wl-combat-banner__right">
+            {settings.fastCombatMode && (
+              <span className="wl-fast-mode-chip" title="设置内已开启快速战斗模式（75ms/敌）">
+                <Zap size={12} />
+                <span>极速</span>
+              </span>
+            )}
+            <span className="wl-turn-chip">第 {combat.turn} 回合</span>
+          </div>
         </div>
 
-        {/* 击昏/溢出保护高亮播报 */}
+        {/* 阿拉斯加击昏 / 护主免溢出顶栏高亮播报 */}
         {flashBanner && (
           <div className="wl-flash-banner">
             <AlertTriangle size={16} />
@@ -270,280 +545,9 @@ export const CombatView: React.FC<CombatViewProps> = ({
           </div>
         )}
 
-        <div className="wl-arena-grid">
-          {/* 左翼：一人一狗阵型（女枪手在后、阿拉斯加在前护卫） */}
-          <div className="wl-ally-side">
-            {/* 女枪手主体 */}
-            <div className="wl-unit-card wl-unit-card--hero">
-              <div className="wl-unit-portrait-wrap">
-                {heroArt && (
-                  <img
-                    src={heroArt}
-                    alt="末世女枪手"
-                    className="wl-unit-portrait"
-                    draggable={false}
-                  />
-                )}
-                {combat.playerBlock > 0 && (
-                  <div
-                    className="wl-block-shield"
-                    title="玩家格挡（狗存活时等同帮狗格挡）"
-                  >
-                    <Shield size={16} />
-                    <span>{combat.playerBlock}</span>
-                  </div>
-                )}
-              </div>
-
-              <div className="wl-unit-meta">
-                <div className="wl-unit-name-row">
-                  <strong>荒原女枪手</strong>
-                  <span className="wl-unit-role">柯尔特左轮</span>
-                </div>
-                <div className="wl-hp-bar">
-                  <div
-                    className="wl-hp-bar__fill wl-hp-bar__fill--hero"
-                    style={{ width: `${(combat.playerHp / combat.playerMaxHp) * 100}%` }}
-                  />
-                  <span className="wl-hp-bar__text">
-                    {combat.playerHp} / {combat.playerMaxHp}
-                  </span>
-                </div>
-
-                {/* 可视化左轮弹巢 */}
-                <div className="wl-ammo-strip" title="当前剩余【子弹】资源">
-                  <Crosshair size={13} />
-                  <span>弹仓：{combat.bullets} 发</span>
-                  <div className="wl-cylinder-dots">
-                    {Array.from({ length: Math.min(6, Math.max(6, combat.bullets)) }, (_, i) => (
-                      <span
-                        key={i}
-                        className={`wl-bullet-dot ${i < combat.bullets ? 'is-loaded' : ''}`}
-                      />
-                    ))}
-                  </div>
-                </div>
-
-                {(combat.playerStrength > 0 ||
-                  combat.playerVulnerable > 0 ||
-                  combat.playerWeak > 0) && (
-                  <div className="wl-status-row">
-                    {combat.playerStrength > 0 && (
-                      <span className="wl-status-chip wl-status-chip--buff">
-                        力量 +{combat.playerStrength}
-                      </span>
-                    )}
-                    {combat.playerVulnerable > 0 && (
-                      <span className="wl-status-chip wl-status-chip--debuff">
-                        易伤 {combat.playerVulnerable}
-                      </span>
-                    )}
-                    {combat.playerWeak > 0 && (
-                      <span className="wl-status-chip wl-status-chip--debuff">
-                        虚弱 {combat.playerWeak}
-                      </span>
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* 凶恶阿拉斯加（前排承伤伙伴） */}
-            <div
-              className={`wl-unit-card wl-unit-card--dog ${
-                combat.dogStunned ? 'wl-unit-card--stunned' : ''
-              }`}
-            >
-              <div className="wl-unit-portrait-wrap">
-                {dogArt && (
-                  <img
-                    src={dogArt}
-                    alt="凶恶阿拉斯加"
-                    className="wl-unit-portrait"
-                    draggable={false}
-                  />
-                )}
-                {combat.dogStunned ? (
-                  <div className="wl-stun-overlay">
-                    <span>【已击昏】</span>
-                    <small>战后恢复 {combat.dogMaxHp} HP</small>
-                  </div>
-                ) : (
-                  <div className="wl-guard-tag" title="伤害高于格挡时由狗承受，击昏溢出伤害不传给玩家">
-                    <Dog size={12} />
-                    <span>前排承伤</span>
-                  </div>
-                )}
-              </div>
-
-              <div className="wl-unit-meta">
-                <div className="wl-unit-name-row">
-                  <strong>凶恶阿拉斯加</strong>
-                  <span className="wl-unit-role">
-                    {combat.dogStunned ? '击昏中' : '护卫中'}
-                  </span>
-                </div>
-                <div className="wl-hp-bar">
-                  <div
-                    className="wl-hp-bar__fill wl-hp-bar__fill--dog"
-                    style={{ width: `${(combat.dogHp / combat.dogMaxHp) * 100}%` }}
-                  />
-                  <span className="wl-hp-bar__text">
-                    {combat.dogHp} / {combat.dogMaxHp}
-                  </span>
-                </div>
-                <div className="wl-dog-rule-hint">
-                  {combat.dogStunned
-                    ? '狗已击昏：伤害直击女枪手，犬系卡牌锁定'
-                    : combat.playerBlock > 0
-                      ? `格挡 ${combat.playerBlock} 正在替狗挡伤 · 溢出免伤`
-                      : '无格挡时承受全部伤害 · 击昏溢出不伤主人'}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* 右翼：敌人阵营 */}
-          <div className="wl-enemy-side">
-            {combat.enemies.map((enemy) => {
-              const dead = enemy.hp <= 0;
-              const isTargeted = activeTarget?.uid === enemy.uid && !dead;
-              const intent = enemy.intent;
-              const intentDmg =
-                intent.damage !== undefined
-                  ? previewEnemyHitDamage(combat, enemy, intent.damage)
-                  : null;
-              const hits = intent.hits ?? 1;
-
-              // 智能提示该攻击将落到玩家格挡还是阿拉斯加身上！
-              let targetForecast = '';
-              if (!dead && intentDmg !== null) {
-                if (!combat.dogStunned && combat.dogHp > 0) {
-                  targetForecast =
-                    intentDmg <= combat.playerBlock
-                      ? '将命中玩家格挡（0掉血）'
-                      : `破盾后将打击阿拉斯加（-${Math.min(
-                          combat.dogHp,
-                          intentDmg - combat.playerBlock,
-                        )} 狗HP${
-                          intentDmg - combat.playerBlock >= combat.dogHp ? ' / 击昏免溢出' : ''
-                        }）`;
-                } else {
-                  targetForecast =
-                    intentDmg <= combat.playerBlock
-                      ? '将被玩家格挡完全吸收'
-                      : `将直击女枪手（-${intentDmg - combat.playerBlock} HP）`;
-                }
-              }
-
-              return (
-                <button
-                  key={enemy.uid}
-                  type="button"
-                  disabled={dead}
-                  onClick={() => handleEnemyClick(enemy)}
-                  onContextMenu={(e) => {
-                    if (onInspectEnemy) {
-                      e.preventDefault();
-                      onInspectEnemy(enemy.templateId);
-                    }
-                  }}
-                  title={onInspectEnemy ? '右键查看敌人图鉴档案' : undefined}
-                  className={[
-                    'wl-enemy-card',
-                    dead ? 'wl-enemy-card--dead' : '',
-                    isTargeted ? 'wl-enemy-card--targeted' : '',
-                    selectedCardUid && !dead ? 'wl-enemy-card--aiming' : '',
-                  ].join(' ')}
-                  style={{ ['--enemy-accent' as string]: enemy.accentColor }}
-                >
-                  {/* 敌方意图气泡 */}
-                  {!dead && (
-                    <div className="wl-intent-pill" title={targetForecast || intent.label}>
-                      {intentDmg !== null ? (
-                        <>
-                          <Swords size={14} />
-                          <strong>
-                            {intentDmg}
-                            {hits > 1 ? ` × ${hits}` : ''}
-                          </strong>
-                        </>
-                      ) : intent.block ? (
-                        <>
-                          <Shield size={14} />
-                          <strong>格挡 +{intent.block}</strong>
-                        </>
-                      ) : (
-                        <>
-                          <Sparkles size={14} />
-                          <strong>{intent.label}</strong>
-                        </>
-                      )}
-                      {intent.block && intentDmg !== null && (
-                        <span className="wl-intent-sub">+{intent.block}盾</span>
-                      )}
-                    </div>
-                  )}
-
-                  {/* 敌人立绘徽章 */}
-                  <div className="wl-enemy-avatar">
-                    <span className="wl-enemy-emoji">{dead ? '☠️' : enemy.artEmoji}</span>
-                    {enemy.block > 0 && !dead && (
-                      <div className="wl-block-shield wl-block-shield--sm">
-                        <Shield size={13} />
-                        <span>{enemy.block}</span>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="wl-enemy-info">
-                    <div className="wl-unit-name-row">
-                      <strong>{enemy.name}</strong>
-                      <span className="wl-unit-role">{enemy.title}</span>
-                    </div>
-                    <div className="wl-hp-bar">
-                      <div
-                        className="wl-hp-bar__fill wl-hp-bar__fill--enemy"
-                        style={{ width: `${(enemy.hp / enemy.maxHp) * 100}%` }}
-                      />
-                      <span className="wl-hp-bar__text">
-                        {dead ? '已消灭' : `${enemy.hp} / ${enemy.maxHp}`}
-                      </span>
-                    </div>
-
-                    {!dead && targetForecast && (
-                      <div className="wl-forecast-line">{targetForecast}</div>
-                    )}
-
-                    {!dead && (enemy.vulnerable > 0 || enemy.weak > 0 || enemy.strength > 0) && (
-                      <div className="wl-status-row">
-                        {enemy.vulnerable > 0 && (
-                          <span className="wl-status-chip wl-status-chip--vuln">
-                            易伤 {enemy.vulnerable} (+50%受击)
-                          </span>
-                        )}
-                        {enemy.weak > 0 && (
-                          <span className="wl-status-chip wl-status-chip--debuff">
-                            虚弱 {enemy.weak}
-                          </span>
-                        )}
-                        {enemy.strength > 0 && (
-                          <span className="wl-status-chip wl-status-chip--buff">
-                            力量 +{enemy.strength}
-                          </span>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* 右下角微型战报日志 */}
-        <div className="wl-combat-log">
-          {combat.logs.slice(-4).map((line, i) => (
+        {/* 底部微型战报栏（贴近沙盘右上/右下边缘，零遮挡立牌） */}
+        <div className="wl-combat-log wl-combat-log--3d">
+          {combat.logs.slice(-3).map((line, i) => (
             <div key={i} className="wl-combat-log__line">
               ▸ {line}
             </div>
@@ -552,7 +556,7 @@ export const CombatView: React.FC<CombatViewProps> = ({
       </div>
 
       {/* 底部手牌区与能量控制台 */}
-      <div className="wl-hand-dock">
+      <div ref={dockRef} className="wl-hand-dock">
         <div className="wl-dock-left">
           <div className="wl-energy-orb" title="本回合剩余费用">
             <Flame size={16} />
@@ -577,34 +581,61 @@ export const CombatView: React.FC<CombatViewProps> = ({
             <span>
               手牌 {combat.hand.length} / {GAME_CONSTANTS.MAX_HAND_SIZE}
             </span>
-            {selectedCardUid ? (
+            {aimingCard ? (
               <span className="wl-aim-tip">
-                已选中攻击牌：请点击上方敌人释放（或再次点击手牌攻击当前锁定目标）
+                {aimingCard.target === 'single_enemy'
+                  ? '指向敌方 3D 立牌释放 · 右键/Esc 取消'
+                  : '拖至上方沙盘释放 · 右键/Esc 取消'}
               </span>
             ) : (
-              <span className="wl-aim-tip">每回合摸 5 张 · 点击卡牌打出</span>
+              <span className="wl-aim-tip">
+                拖拽或点击出牌 · 数字键 1-9/0 速打 · E 结束回合 · 右键敌方立牌查图鉴
+              </span>
             )}
           </div>
 
           <div className="wl-hand-fan">
-            {combat.hand.map((card) => {
+            {combat.hand.map((card, index) => {
               const check = getCardPlayability(combat, card);
               const dmg =
                 card.damage !== undefined
                   ? previewCardDamage(combat, card, activeTarget)
                   : undefined;
+              const hotkeyLabel = index < 9 ? String(index + 1) : index === 9 ? '0' : undefined;
 
               return (
-                <CardComponent
+                <div
                   key={card.uid}
-                  card={card}
-                  displayDamage={dmg}
-                  selected={selectedCardUid === card.uid}
-                  disabled={!check.playable}
-                  disabledReason={check.reason}
-                  onClick={() => handleCardClick(card)}
-                  onInspect={onInspectCard ? () => onInspectCard(card.id) : undefined}
-                />
+                  className="wl-hand-card-slot"
+                  ref={(el) => {
+                    const btn = el?.querySelector('button') ?? null;
+                    if (btn) cardBtnRefs.current.set(card.uid, btn);
+                    else cardBtnRefs.current.delete(card.uid);
+                  }}
+                >
+                  <CardComponent
+                    card={card}
+                    displayDamage={dmg}
+                    selected={selectedCardUid === card.uid}
+                    dragging={draggingCardUid === card.uid}
+                    shortcutKey={hotkeyLabel}
+                    disabled={!check.playable}
+                    disabledReason={check.reason}
+                    onClick={() => handleCardClick(card)}
+                    onPointerDown={(e) => handleCardPointerDown(card, e)}
+                    onInspect={
+                      onInspectCard
+                        ? () => {
+                            if (selectedCardUid || draggingCardUid) {
+                              cancelTargeting();
+                            } else {
+                              onInspectCard(card.id);
+                            }
+                          }
+                        : undefined
+                    }
+                  />
+                </div>
               );
             })}
           </div>
@@ -614,13 +645,12 @@ export const CombatView: React.FC<CombatViewProps> = ({
           <button
             type="button"
             className="wl-end-turn-btn"
-            onClick={() => {
-              setSelectedCardUid(null);
-              onEndTurn();
-            }}
+            disabled={combat.phase !== 'player'}
+            onClick={triggerEndTurn}
+            title="结束当前回合（快捷键 E）"
           >
             <SkipForward size={18} />
-            <span>结束回合</span>
+            <span>结束回合 (E)</span>
           </button>
 
           <div className="wl-pile-row">
@@ -646,6 +676,9 @@ export const CombatView: React.FC<CombatViewProps> = ({
         </div>
       </div>
 
+      {/* 全屏分段红色贝塞尔瞄准箭链（pointer-events: none） */}
+      <TargetingArrowOverlay arrow={arrowState} />
+
       {inspectPile && (
         <DeckModal
           title={
@@ -661,6 +694,14 @@ export const CombatView: React.FC<CombatViewProps> = ({
               : inspectPile === 'discard'
                 ? combat.discardPile
                 : combat.exhaustPile
+          }
+          onInspectCard={
+            onInspectCard
+              ? (cardId) => {
+                  setInspectPile(null);
+                  onInspectCard(cardId);
+                }
+              : undefined
           }
           onClose={() => setInspectPile(null)}
         />
