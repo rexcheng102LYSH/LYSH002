@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createStarterDeck } from '../src/data/cards';
+import { createStarterDeck, upgradeCard } from '../src/data/cards';
 import { GAME_CONSTANTS } from '../src/data/constants';
 import {
   createCombatState,
@@ -194,6 +194,54 @@ describe('核心人犬承伤、格挡代挡、击昏溢出保护与子弹规则'
     const noAmmoState = makeBaseCombat({ bullets: 0 });
     const fireNoAmmo = noAmmoState.hand.find((c) => c.id === 'fire_shot')!;
     expect(getCardPlayability(noAmmoState, fireNoAmmo).playable).toBe(false);
+  });
+
+  it('【开枪+】升级后仍造成 66 点伤害，打出后不进入弃牌堆而是立刻回到手牌', () => {
+    const upgradedDeck = createStarterDeck().map((c) =>
+      c.id === 'fire_shot' ? upgradeCard(c) : c,
+    );
+    const state = createCombatState({
+      encounterTier: 'boss',
+      encounterName: '回手测试',
+      enemyTemplateIds: ['furnace_warlord'],
+      playerHp: 100,
+      playerMaxHp: 100,
+      dogHp: 30,
+      dogMaxHp: 30,
+      bullets: 3,
+      deck: upgradedDeck,
+      relicIds: [],
+      seed: 202,
+    });
+
+    const firePlus = state.hand.find((c) => c.id === 'fire_shot')!;
+    expect(firePlus.upgraded).toBe(true);
+    expect(firePlus.damage).toBe(66);
+    expect(firePlus.returnToHand).toBe(true);
+
+    const boss = state.enemies[0];
+    const hpBefore = boss.hp;
+
+    // 第一次打出【开枪+】：造成 66 伤，不进弃牌堆，立刻回到手牌
+    const { state: afterFirst, bulletsUsed: used1 } = playCard(state, firePlus.uid, boss.uid, 401);
+    expect(used1).toBe(1);
+    expect(afterFirst.bullets).toBe(2);
+    expect(afterFirst.enemies[0].hp).toBe(hpBefore - 66);
+    expect(afterFirst.discardPile.some((c) => c.uid === firePlus.uid)).toBe(false);
+    expect(afterFirst.hand.some((c) => c.uid === firePlus.uid)).toBe(true);
+
+    // 同回合可再次打出同一张【开枪+】
+    const { state: afterSecond, bulletsUsed: used2 } = playCard(
+      afterFirst,
+      firePlus.uid,
+      boss.uid,
+      402,
+    );
+    expect(used2).toBe(1);
+    expect(afterSecond.bullets).toBe(1);
+    expect(afterSecond.enemies[0].hp).toBe(hpBefore - 132);
+    expect(afterSecond.discardPile.some((c) => c.uid === firePlus.uid)).toBe(false);
+    expect(afterSecond.hand.some((c) => c.uid === firePlus.uid)).toBe(true);
   });
 
   it('狗在战斗中被击昏，战斗胜利后自动恢复至 30 生命值，且消耗的子弹跨战斗持久扣除', () => {

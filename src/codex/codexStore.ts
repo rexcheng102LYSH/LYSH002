@@ -58,6 +58,7 @@ export function auditCodex(index: CodexIndex = snapshot): CodexAuditReport {
   let cardsWithArt = 0;
 
   for (const card of index.cards) {
+    if (!card.def.artId) continue;
     if (ART_MANIFEST[card.def.artId]) {
       cardsWithArt += 1;
     } else if (!missingArtIds.includes(card.def.artId)) {

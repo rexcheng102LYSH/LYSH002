@@ -1508,13 +1508,13 @@ button:disabled {
 .wl-card__keywords {
   display: flex;
   flex-wrap: wrap;
-  gap: 3px;
+  gap: 2.5px;
 }
 
 .wl-card__kw {
-  font-size: 9.5px;
+  font-size: 9px;
   font-weight: 800;
-  padding: 1px 5px;
+  padding: 1px 4px;
   border-radius: 4px;
   background: rgba(183, 134, 68, 0.22);
   color: #fcd34d;
@@ -1530,10 +1530,15 @@ button:disabled {
   color: #fdba74;
 }
 
+.wl-card__kw--return {
+  background: rgba(16, 185, 129, 0.26);
+  color: #6ee7b7;
+}
+
 .wl-card__desc {
   flex: 1;
-  font-size: 11px;
-  line-height: 1.38;
+  font-size: 10.5px;
+  line-height: 1.32;
   color: #e2d3bf;
   overflow: hidden;
 }

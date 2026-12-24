@@ -32,6 +32,13 @@ export function getGlossary(): GlossaryTerm[] {
       text: '回合结束时不会被弃置，继续留在手牌中。',
     },
     {
+      id: 'return_to_hand',
+      name: '回手',
+      aliases: ['立刻回到手牌'],
+      category: '卡牌关键词',
+      text: '打出后不进入弃牌堆，立刻回到手牌（手牌已满时改为进入弃牌堆）。',
+    },
+    {
       id: 'exhaust',
       name: '消耗',
       aliases: ['消耗。'],

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Crosshair, Shield, Sparkles, Flame, Dog } from 'lucide-react';
+import { Crosshair, Dog } from 'lucide-react';
 import { getArtUrl } from '../data/artManifest';
 import type { CardDefinition } from '../engine/types';
 
@@ -53,6 +53,7 @@ export const CardComponent: React.FC<CardComponentProps> = ({
   const keywords: string[] = [];
   if (card.innate) keywords.push('固有');
   if (card.retain) keywords.push('保留');
+  if (card.returnToHand) keywords.push('回手');
   if (card.exhaust) keywords.push('消耗');
   if (card.bulletCost) keywords.push(`耗弹×${card.bulletCost}`);
   if (card.requiresDogAlive) keywords.push('需狗存活');
@@ -131,15 +132,7 @@ export const CardComponent: React.FC<CardComponentProps> = ({
             draggable={false}
           />
         ) : (
-          <div className="wl-card__art-fallback">
-            {card.type === 'attack' ? (
-              <Flame size={28} />
-            ) : card.type === 'skill' ? (
-              <Shield size={28} />
-            ) : (
-              <Sparkles size={28} />
-            )}
-          </div>
+          <div className="wl-card__art-fallback" aria-hidden="true" />
         )}
         <div className="wl-card__type-pill">{TYPE_LABEL[card.type]}</div>
       </div>
@@ -152,7 +145,7 @@ export const CardComponent: React.FC<CardComponentProps> = ({
               key={kw}
               className={`wl-card__kw ${kw.startsWith('耗弹') ? 'wl-card__kw--ammo' : ''} ${
                 kw === '需狗存活' ? 'wl-card__kw--dog' : ''
-              }`}
+              } ${kw === '回手' ? 'wl-card__kw--return' : ''}`}
             >
               {kw}
             </span>

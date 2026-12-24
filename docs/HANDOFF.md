@@ -1,6 +1,6 @@
 # 《wasteland》(LYSH001) 跨窗口进度交接单
 
-> **更新日期**：2026-12-24  
+> **更新日期**：2026-12-25  
 > **用途**：供新聊天窗口的哈基米 **3 秒快速接班**，避免在超长老窗口中积累上下文噪音与额度浪费。  
 > **维护约定**：每个里程碑完成或准备切换新窗口时更新本文件，始终保持简洁。
 
@@ -10,6 +10,7 @@
 - **上一版本节点**：`v0.1.2-alpha.2`（`a12db31`，已推送至 `LYSH002`；最新正式标签 `v0.1.2-alpha.1` / `09cba68`）。
 - **当前版本目标（小更新 `v0.1.3-alpha.1`）**：
   - **2.5D 废土立体微缩剧场 / 战损立牌沙盘**全部 5 阶段已落地（原生 Three.js + 固定 32° 沙盘 + 透明轮廓自动挤出立体立牌 + 0ms 真实穿透弹孔/透光阴影/三道利爪划痕着色器 + 高刚度发后即忘弹簧脉冲 + 并行 3D VFX 池与物理音效 + 零帧重绘 3D-to-2D 投影 HUD 与防重叠伤害飘字 + StS 级 0ms 极速连打与拖拽贝塞尔红箭链 / 点击 / `1-9/0` & `E` 快捷键 + 设置内「快速战斗模式」75ms/敌）。
+  - **【开枪+】升级机制改版与占位卡面清理**：`开枪+` 改为仍造成 `66` 点伤害、打出后不进弃牌堆立刻回到手牌（引擎支持 `returnToHand` 关键词与图鉴术语同步）；已移除 `鸣枪震慑`、`复装弹壳`、`速射压锤`、`死亡之眼` 4 张卡的 `card_fire_shot` 占位卡面并改为纯空白画框；【开枪】本体暂时替换为方案 C 变种 4（泼墨黑影手部 × 牛皮纸水墨）过渡卡面，待后续微调定稿。
 - **远程仓库**：`origin` → `https://github.com/rexcheng102LYSH/LYSH002.git`（分支 `main`）。
 - **隔离确认**：`git config --global` 与全局 `~/.gemini/GEMINI.md` 均未修改，未影响任何其他项目。
 
@@ -29,13 +30,13 @@
 | `server/git-service.mjs` | 本地 Git 服务（测试版内置，Steam 正式版剥离） |
 | `electron/` | `main.cjs`、`preload.cjs`、`save-service.cjs`、`steamworks-bridge.cjs` |
 | `public/assets/` | `art/`（首批 6 张 Nano Banana 原画）；`standees/<actorId>.png` 预留透明底 PNG 热替换槽位（放入即自动挤出立体轮廓，零代码修改） |
-| `tests/` | `combat.test.ts`（11）、`shop.test.ts`（2）、`codex.test.ts`（5）、`save.test.ts`（9）、`mapGenerator.test.ts`（1，1000 种子）、`gitService.test.ts`（2）、`stage3d.test.ts`（10） |
+| `tests/` | `combat.test.ts`（12）、`shop.test.ts`（2）、`codex.test.ts`（5）、`save.test.ts`（9）、`mapGenerator.test.ts`（1，1000 种子）、`gitService.test.ts`（2）、`stage3d.test.ts`（10） |
 
 ---
 
 ## 三、最近一次验证结果
 - `npm.cmd run typecheck`：通过（0 报错）
-- `npm.cmd test`：**7 个测试文件，40 项用例全部通过**
+- `npm.cmd test`：**7 个测试文件，41 项用例全部通过**
 - `npm.cmd run build`：通过（`base: './'` + 相对美术路径与 Three.js 打包已验证）
 - `npm.cmd run dist:win`：已刷新 **`release\win-unpacked\wasteland.exe`**（`release/` 已在 `.gitignore` 中忽略，不会污染 Git）
 

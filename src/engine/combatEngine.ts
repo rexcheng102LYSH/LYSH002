@@ -350,9 +350,19 @@ export function playCard(
     drawCardsInPlace(state, playedCard.draw, rng);
   }
 
-  // 进弃牌堆或消耗堆（能力牌默认移除本场战斗）
+  // 进弃牌堆、消耗堆或立刻回到手牌（能力牌默认移除本场战斗）
   if (playedCard.exhaust || playedCard.type === 'power') {
     state.exhaustPile.push(playedCard);
+  } else if (playedCard.returnToHand) {
+    if (state.hand.length < GAME_CONSTANTS.MAX_HAND_SIZE) {
+      state.hand.push(playedCard);
+      state.logs.push(`【${playedCard.name}】打出后立刻回到手牌。`);
+    } else {
+      state.discardPile.push(playedCard);
+      state.logs.push(
+        `手牌已达上限（${GAME_CONSTANTS.MAX_HAND_SIZE}张），【${playedCard.name}】无法回到手牌，已进入弃牌堆。`,
+      );
+    }
   } else {
     state.discardPile.push(playedCard);
   }

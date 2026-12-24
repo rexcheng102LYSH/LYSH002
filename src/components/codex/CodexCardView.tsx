@@ -5,9 +5,6 @@ import {
   Dog,
   Sparkles,
   Tag,
-  Layers,
-  Shield,
-  Flame,
   Filter,
 } from 'lucide-react';
 import {
@@ -249,15 +246,7 @@ export const CodexCardView: React.FC<CodexCardViewProps> = ({
                     {artUrl ? (
                       <img src={artUrl} alt={card.name} draggable={false} />
                     ) : (
-                      <div className="cdx-mini-card__art-empty">
-                        {card.type === 'attack' ? (
-                          <Flame size={22} />
-                        ) : card.type === 'skill' ? (
-                          <Shield size={22} />
-                        ) : (
-                          <Sparkles size={22} />
-                        )}
-                      </div>
+                      <div className="cdx-mini-card__art-empty" aria-hidden="true" />
                     )}
                     <span className="cdx-mini-card__type">
                       {CARD_RARITY_LABEL[card.rarity]}·{CARD_TYPE_LABEL[card.type]}
@@ -316,9 +305,7 @@ export const CodexCardView: React.FC<CodexCardViewProps> = ({
                       draggable={false}
                     />
                   ) : (
-                    <div className="cdx-mini-card__art-empty">
-                      <Layers size={30} />
-                    </div>
+                    <div className="cdx-mini-card__art-empty" aria-hidden="true" />
                   )}
                   <span className="cdx-mini-card__type">
                     {CARD_RARITY_LABEL[shownDef.rarity]} · {CARD_TYPE_LABEL[shownDef.type]}
@@ -405,12 +392,17 @@ export const CodexCardView: React.FC<CodexCardViewProps> = ({
                     const baseVal = activeEntry.def[f.key];
                     const upVal = activeEntry.upgraded ? activeEntry.upgraded[f.key] : baseVal;
                     const changed = upVal !== baseVal;
+                    const isBoolField = typeof baseVal === 'boolean' || typeof upVal === 'boolean';
+                    const formatVal = (v: unknown) => {
+                      if (isBoolField) return v ? '是' : '否';
+                      return String(v ?? '—');
+                    };
                     return (
                       <tr key={f.key}>
                         <td>{f.label}</td>
-                        <td>{String(baseVal ?? '—')}</td>
+                        <td>{formatVal(baseVal)}</td>
                         <td className={changed ? 'cdx-is-up' : undefined}>
-                          {String(upVal ?? '—')}
+                          {formatVal(upVal)}
                           {changed && typeof baseVal === 'number' && typeof upVal === 'number' && (
                             <small>
                               {' '}

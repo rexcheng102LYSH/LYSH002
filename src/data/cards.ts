@@ -56,8 +56,9 @@ export const CARD_CATALOG: Record<string, CardDefinition> = {
     description: '固有。保留。消耗 1 发【子弹】，造成 66 点伤害。',
     artId: 'card_fire_shot',
     upgradeDelta: {
-      damage: 82,
-      description: '固有。保留。消耗 1 发【子弹】，造成 82 点伤害。',
+      damage: 66,
+      returnToHand: true,
+      description: '固有。保留。消耗 1 发【子弹】，造成 66 点伤害，打出后不进入弃牌堆，立刻回到手牌。',
     },
   },
   hound_bite: {
@@ -190,7 +191,6 @@ export const CARD_CATALOG: Record<string, CardDefinition> = {
     applyWeak: 2,
     bulletCost: 1,
     description: '消耗 1 发【子弹】。对所有敌人造成 24 点伤害并施加 2 层虚弱。',
-    artId: 'card_fire_shot',
     upgradeDelta: { damage: 34, description: '消耗 1 发【子弹】。对所有敌人造成 34 点伤害并施加 2 层虚弱。' },
   },
   pack_tactics: {
@@ -219,7 +219,6 @@ export const CARD_CATALOG: Record<string, CardDefinition> = {
     block: 6,
     exhaust: true,
     description: '消耗。获得 1 发【子弹】与 6 点格挡。',
-    artId: 'card_fire_shot',
     upgradeDelta: { cost: 1, block: 8, description: '消耗。获得 1 发【子弹】与 8 点格挡。' },
   },
   cold_stare: {
@@ -262,7 +261,6 @@ export const CARD_CATALOG: Record<string, CardDefinition> = {
     hits: 2,
     bulletCost: 2,
     description: '消耗 2 发【子弹】。对目标造成 55 点伤害 2 次。',
-    artId: 'card_fire_shot',
     upgradeDelta: { damage: 68, description: '消耗 2 发【子弹】。对目标造成 68 点伤害 2 次。' },
   },
   deadeye_execution: {
@@ -278,7 +276,6 @@ export const CARD_CATALOG: Record<string, CardDefinition> = {
     bulletCost: 1,
     applyVulnerable: 2,
     description: '保留。消耗 1 发【子弹】。造成 90 点伤害并施加 2 层易伤。',
-    artId: 'card_fire_shot',
     upgradeDelta: { damage: 115, description: '保留。消耗 1 发【子弹】。造成 115 点伤害并施加 2 层易伤。' },
   },
   alpha_maul: {

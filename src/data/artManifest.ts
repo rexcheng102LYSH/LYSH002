@@ -38,7 +38,7 @@ export const ART_MANIFEST: Record<string, ArtAssetSpec> = {
     id: 'card_fire_shot',
     src: './assets/art/card_fire_shot.jpg',
     nanoBananaPrompt:
-      'Antique engraved Colt revolver firing blinding amber-orange muzzle flash with brass glint and gunsmoke, dark western oil illustration',
+      'Hand-inked 2D Slay the Spire 2 style card art: symbolic jet-black shadow hand emerging from smoky ink wisps on the left, firing an antique Colt revolver rightward with white-and-amber starburst muzzle flash, concentric ink shockwave rings, ink splatters, and speed lines on warm antique parchment-sepia watercolor wash',
   },
   card_hound_bite: {
     id: 'card_hound_bite',
@@ -48,6 +48,7 @@ export const ART_MANIFEST: Record<string, ArtAssetSpec> = {
   },
 };
 
-export function getArtUrl(artId: string): string | null {
+export function getArtUrl(artId?: string): string | null {
+  if (!artId) return null;
   return ART_MANIFEST[artId]?.src ?? null;
 }

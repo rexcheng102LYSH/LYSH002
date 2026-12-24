@@ -11,7 +11,7 @@ export interface CardDefinition {
   rarity: CardRarity;
   target: CardTarget;
   description: string;
-  artId: string;
+  artId?: string;
 
   // 核心数值效果
   damage?: number;
@@ -28,6 +28,7 @@ export interface CardDefinition {
   // 关键词与打出条件
   innate?: boolean; // 固有：首回合必抽到手牌
   retain?: boolean; // 保留：回合结束不弃置
+  returnToHand?: boolean; // 打出后不进入弃牌堆，立刻回到手牌
   exhaust?: boolean; // 消耗：打出后移出本场战斗
   bulletCost?: number; // 消耗【子弹】数量
   requiresDogAlive?: boolean; // 需【狗】存活在场才可打出
@@ -42,6 +43,7 @@ export interface CardDefinition {
     applyWeak?: number;
     gainStrength?: number;
     healDog?: number;
+    returnToHand?: boolean;
     description?: string;
   };
 }

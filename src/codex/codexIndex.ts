@@ -170,6 +170,7 @@ export const CARD_STAT_FIELDS: { key: keyof CardDefinition; label: string }[] = 
   { key: 'applyWeak', label: '施加虚弱' },
   { key: 'gainStrength', label: '获得力量' },
   { key: 'bonusDamageIfDogAlive', label: '狗存活追加' },
+  { key: 'returnToHand', label: '打出回手' },
 ];
 
 export function getUpgradedCard(def: CardDefinition): CardDefinition | null {
@@ -219,6 +220,7 @@ function cardKeywords(c: CardDefinition): string[] {
   const out: string[] = [];
   if (c.innate) out.push('innate');
   if (c.retain) out.push('retain');
+  if (c.returnToHand || c.upgradeDelta?.returnToHand) out.push('return_to_hand');
   if (c.exhaust) out.push('exhaust');
   if (c.bulletCost) out.push('bullet');
   if (c.requiresDogAlive || c.bonusDamageIfDogAlive) out.push('dog');

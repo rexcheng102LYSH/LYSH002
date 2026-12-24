@@ -33,8 +33,18 @@ describe('废土图鉴实时数据绑定与一致性体检', () => {
     const fireShot = codex.cardById['fire_shot'];
     expect(fireShot).toBeDefined();
     expect(fireShot.starterCount).toBe(1);
-    expect(fireShot.upgraded?.damage).toBe(82);
+    expect(fireShot.upgraded?.damage).toBe(66);
+    expect(fireShot.upgraded?.returnToHand).toBe(true);
     expect(fireShot.relatedRelicIds).toContain('silver_cylinder');
+
+    // 原先由【开枪】占位的 4 张卡牌卡面已清空，仅【开枪】本体使用 card_fire_shot
+    const cardsUsingFireArt = codex.cards
+      .filter((c) => c.def.artId === 'card_fire_shot')
+      .map((c) => c.id);
+    expect(cardsUsingFireArt).toEqual(['fire_shot']);
+    for (const blankId of ['warning_shot', 'scavenge_shell', 'fan_the_hammer', 'deadeye_execution']) {
+      expect(codex.cardById[blankId].def.artId).toBeUndefined();
+    }
 
     const deadeye = codex.cardById['deadeye_execution'];
     expect(deadeye.sources.some((s) => s.kind === 'event' && s.refId === 'drifting_gunsmith')).toBe(
